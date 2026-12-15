@@ -4,7 +4,18 @@ Garasi Perkasa is the car rental business of the Perkasa ecosystem. **Garasi Per
 
 ## Status
 
-**Documentation and planning only. No application code exists yet.** The product requirements and roadmap are a draft awaiting owner approval.
+**The PRD and roadmap are a draft awaiting owner approval.** The only application code is **Landing Page v1** (branch `feat/landing-page-v1`): a static React page with sample fleet data and a form that opens WhatsApp. It has no backend, database or admin yet. See decisions DL-40 to DL-43 in the [decision log](docs/tracking/DECISION_LOG.md).
+
+### Run Landing Page v1
+
+```bash
+npm install
+cp .env.example .env   # then set VITE_WHATSAPP_NUMBER=62812xxxxxxx (no +)
+npm run dev
+npm test && npm run build
+```
+
+Edit units and prices in `src/data/vehicles.sample.ts` (sample data; replace before launch).
 
 ## Rule for all development
 

@@ -37,3 +37,12 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-30 | 2026-12-15 | **Correction of an earlier assumption.** The first brief described the reference dashboard as a vehicle-trading dashboard. Evidence shows `lplgp.netlify.app` is the Rumah123 LPWA landing-page builder (see [audit](../garasi-perkasa-architecture-audit.md)). The trading admin is `perkasamotors.id/admin` (Next.js, login-gated, not inspected). |
 | DL-31 | 2026-12-15 | **Supersession.** [garasi-perkasa-architecture-alignment.md](../garasi-perkasa-architecture-alignment.md) is superseded by the PRD where they differ: its scope was a rental website with booking only, its MVP estimate (41 to 61 days) covered that narrower scope, it stored availability as dates (now time ranges), and its stack was stated as recommended without the S-1 gate. Its hold, overlap and availability design is retained and refined in the PRD. Both earlier documents remain unmodified as history. |
 | DL-32 | 2026-12-15 | **Fact.** The documentation branch `docs/garasi-perkasa-os-prd` is cut from `claude/amazing-hamilton-95ao8m`, which is currently the repository's only other branch and its default branch; no `main` exists. |
+
+## Scope change requested by the owner (2026-12-15, after PRD draft)
+
+| ID | Decision | Effect |
+|---|---|---|
+| DL-40 | **Owner asked to execute immediately** with a first slice: a rental landing page showing units, "starting from" prices and with-driver prices, plus a registration form that **opens WhatsApp** where admin continues with documents. This overrides "wait for PRD approval" for this slice only; the PRD itself stays unapproved and Phases 1 to 7 are not authorized. | Branch `feat/landing-page-v1`, static React app, no backend yet |
+| DL-41 | The booking form sends a prefilled WhatsApp message with a client-generated lead code. It does **not** create a booking record, so RENT-013 (server-stored request) is **not** satisfied by this slice. Availability, holds and quotes are not enforced. Estimates are indicative. | Interim conversion path; replaced by `submit-booking` in Phase 3 |
+| DL-42 | Vehicle data and prices live in `src/data/vehicles.sample.ts` as **sample data**, flagged with an on-page banner. Prices are illustrative, not approved. | Must be replaced before any public launch; later moves to the database (D-21) |
+| DL-43 | The WhatsApp number comes from `VITE_WHATSAPP_NUMBER`; none is committed. The form is disabled until it is set. | Owner supplies number |
