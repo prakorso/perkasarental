@@ -1,0 +1,39 @@
+# Decision Log
+
+Chronological record of decisions. Entries are never edited; supersession is a new entry. Open items live in [OPEN_QUESTIONS](OPEN_QUESTIONS.md).
+
+## Owner decisions (confirmed in conversation)
+
+| ID | Date | Decision | Source |
+|---|---|---|---|
+| DL-01 | 2026-12-15 | The "MKT Dashboard" screenshot is the visual reference for the business selector and sidebar navigation. **The screenshot has not been received by the documentation author**, so this reference is not yet applied (see D-19). | Architecture alignment brief |
+| DL-02 | 2026-12-15 | The Rumah123 application is a **technical reference** for a lightweight React + Supabase + Netlify architecture. | Alignment brief |
+| DL-03 | 2026-12-15 | Garasi Perkasa is a **separate application** from Perkasa Motors Trading. | Alignment brief |
+| DL-04 | 2026-12-15 | A dedicated GitHub repository, Netlify site and Supabase project are created for Garasi Perkasa. (Naming and ownership remain D-02.) | Alignment brief |
+| DL-05 | 2026-12-15 | Separate admin authentication is acceptable for MVP. | Alignment brief |
+| DL-06 | 2026-12-15 | Each physical vehicle is an individual record, not a model quantity. | Alignment brief |
+| DL-07 | 2026-12-15 | Initial booking requests do **not** automatically block availability. | Alignment brief |
+| DL-08 | 2026-12-15 | Temporary holds and confirmed bookings block overlapping dates under their own rules. | Alignment brief |
+| DL-09 | 2026-12-15 | The public website is a lightweight one-page landing with vehicle detail modals and a simple booking form. | Alignment brief |
+| DL-10 | 2026-12-15 | Garasi Perkasa OS has four integrated modules (Website Management, Rental Operations, Finance OS, Marketing Analytics) and one dashboard; it keeps its own data and its own finance ledger, separate from Perkasa Motors. | Master instruction |
+| DL-11 | 2026-12-15 | Documentation and owner approval come before any implementation; Phase 1 does not start automatically. | Master instruction |
+| DL-12 | 2026-12-15 | Out of scope: marketplace, customer accounts, payment gateway, full AI chatbot, complex finance integration with Perkasa Motors, mobile application. | Alignment brief |
+
+## Technical and documentation decisions made by the author (**Proposed**, pending owner approval)
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| DL-20 | ADR-001: Vite React SPA with Netlify edge snapshot injection; Next.js as fallback | See [SYSTEM_ARCHITECTURE](../architecture/SYSTEM_ARCHITECTURE.md#3-technology-decision-adr-001-proposed) | Proposed |
+| DL-21 | Store vehicle blocks as time ranges and make the rental-day rule configuration | D-04 is unresolved; avoids a migration when decided | Proposed |
+| DL-22 | Immutable double-entry ledger with posting rules from the start of Finance (Phase 4) | Traceability and liability treatment of deposits | Proposed |
+| DL-23 | First-party analytics collector in addition to GA4, GTM and Meta | Dashboard independence from third-party API access and quotas | Proposed |
+| DL-24 | Roadmap adjustments RA-1 to RA-5 in [DEVELOPMENT_ROADMAP](../roadmap/DEVELOPMENT_ROADMAP.md#roadmap-adjustments-to-the-suggested-structure) | Dependencies discovered during audit | Proposed |
+| DL-25 | Requirements, traceability and phase plans are generated from one data source so identifiers remain consistent | Consistency | Applied to documentation only |
+
+## Corrections and supersessions
+
+| ID | Date | Entry |
+|---|---|---|
+| DL-30 | 2026-12-15 | **Correction of an earlier assumption.** The first brief described the reference dashboard as a vehicle-trading dashboard. Evidence shows `lplgp.netlify.app` is the Rumah123 LPWA landing-page builder (see [audit](../garasi-perkasa-architecture-audit.md)). The trading admin is `perkasamotors.id/admin` (Next.js, login-gated, not inspected). |
+| DL-31 | 2026-12-15 | **Supersession.** [garasi-perkasa-architecture-alignment.md](../garasi-perkasa-architecture-alignment.md) is superseded by the PRD where they differ: its scope was a rental website with booking only, its MVP estimate (41 to 61 days) covered that narrower scope, it stored availability as dates (now time ranges), and its stack was stated as recommended without the S-1 gate. Its hold, overlap and availability design is retained and refined in the PRD. Both earlier documents remain unmodified as history. |
+| DL-32 | 2026-12-15 | **Fact.** The documentation branch `docs/garasi-perkasa-os-prd` is cut from `claude/amazing-hamilton-95ao8m`, which is currently the repository's only other branch and its default branch; no `main` exists. |
