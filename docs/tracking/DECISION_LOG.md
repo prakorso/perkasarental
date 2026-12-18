@@ -46,3 +46,11 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-41 | The booking form sends a prefilled WhatsApp message with a client-generated lead code. It does **not** create a booking record, so RENT-013 (server-stored request) is **not** satisfied by this slice. Availability, holds and quotes are not enforced. Estimates are indicative. | Interim conversion path; replaced by `submit-booking` in Phase 3 |
 | DL-42 | Vehicle data and prices live in `src/data/vehicles.sample.ts` as **sample data**, flagged with an on-page banner. Prices are illustrative, not approved. | Must be replaced before any public launch; later moves to the database (D-21) |
 | DL-43 | The WhatsApp number comes from `VITE_WHATSAPP_NUMBER`; none is committed. The form is disabled until it is set. | Owner supplies number |
+
+## Fase desain frontend v2
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-44 | Fase ini hanya desain frontend dengan data mock; berhenti setelah QA frontend. | Atas instruksi owner. Tidak ada backend tanpa persetujuan eksplisit. |
+| DL-45 | Branding belum final; semua identitas dipusatkan di `src/config/brand.ts`, logo placeholder berbasis teks. | Nama "Garasi Perkasa" di config hanyalah nama kerja sementara. |
+| DL-46 | Pembukaan WhatsApp dari form (DL-41/DL-43) dan modal detail unit dari v1 dihapus; tombol form "Submit Form" hanya demo. | Mengikuti brief baru; integrasi WhatsApp menunggu fase berikutnya. |

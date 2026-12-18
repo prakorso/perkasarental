@@ -1,0 +1,152 @@
+import { useEffect, useId, useMemo, useState } from "react";
+import { vehicles } from "../data/vehicles";
+import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
+import { Icon } from "./Icon";
+import formSide from "../assets/form-side.webp";
+
+interface Props { vehicleId: string; onVehicleChange: (id: string) => void; }
+
+const MOCK_DELAY_MS = 1200;
+const initial = (vehicleId: string): InquiryValues => ({
+  name: "", phone: "", vehicleId, startDate: "", endDate: "", service: "self-drive", notes: "",
+});
+
+export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
+  const uid = useId();
+  const today = useMemo(() => toISODate(new Date()), []);
+  const [values, setValues] = useState<InquiryValues>(() => initial(vehicleId));
+  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [honeypot, setHoneypot] = useState("");
+  const ids = useMemo(() => vehicles.map((v) => v.id), []);
+
+  // Sinkron dua arah: pilihan dari katalog -> form.
+  useEffect(() => { setValues((v) => (v.vehicleId === vehicleId ? v : { ...v, vehicleId })); }, [vehicleId]);
+
+  const errors: InquiryErrors = useMemo(() => validateInquiry(values, today, ids), [values, today, ids]);
+  const show = (k: keyof InquiryErrors) => (submitted ? errors[k] : undefined);
+
+  const set = <K extends keyof InquiryValues>(k: K, val: InquiryValues[K]) => setValues((v) => ({ ...v, [k]: val }));
+
+  const onStart = (val: string) =>
+    setValues((v) => ({ ...v, startDate: val, endDate: v.endDate && v.endDate < val ? val : v.endDate }));
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    if (Object.keys(errors).length || honeypot || status === "loading") {
+      if (Object.keys(errors).length) {
+        const first = (["name", "phone", "vehicleId", "startDate", "endDate"] as const).find((k) => errors[k]);
+        if (first) document.getElementById(`${uid}-${first}`)?.focus();
+      }
+      return;
+    }
+    // MOCK: tidak ada pengiriman data. Hanya simulasi status loading -> sukses.
+    setStatus("loading");
+    window.setTimeout(() => setStatus("success"), MOCK_DELAY_MS);
+  };
+
+  const reset = () => { setValues(initial(vehicleId)); setSubmitted(false); setStatus("idle"); };
+
+  const field = (k: keyof InquiryErrors) => ({
+    id: `${uid}-${k}`,
+    "aria-invalid": show(k) ? true : undefined,
+    "aria-describedby": show(k) ? `${uid}-${k}-err` : undefined,
+  });
+  const err = (k: keyof InquiryErrors) =>
+    show(k) ? <p className="field__error" id={`${uid}-${k}-err`} role="alert">{errors[k]}</p> : null;
+
+  return (
+    <section id="sewa" className="section inquiry" aria-labelledby="sewa-title">
+      <div className="container">
+        <div className="inquiry__box">
+          <div className="inquiry__intro">
+            <div>
+              <span className="inquiry__dash" aria-hidden="true" />
+              <h2 id="sewa-title">Ajukan Sewa Unit Sekarang</h2>
+              <p>Isi data di bawah ini untuk mengajukan permintaan sewa. Tim kami akan segera menghubungi Anda melalui WhatsApp.</p>
+            </div>
+            <img className="inquiry__img" src={formSide} alt="" loading="lazy" width={678} height={280} />
+          </div>
+
+          <div className="inquiry__panel">
+            {status === "success" ? (
+              <div className="success" role="status">
+                <span className="success__icon"><Icon name="check" size={30} stroke={2.2} /></span>
+                <h3>Permintaan tervalidasi</h3>
+                <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan, dan belum ada pesan WhatsApp yang dibuat.</p>
+                <button type="button" className="btn btn--outline" onClick={reset}>Isi form lagi</button>
+              </div>
+            ) : (
+              <form noValidate onSubmit={onSubmit} aria-busy={status === "loading"}>
+                <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor={`${uid}-name`}>Nama Lengkap <span className="req" aria-hidden="true">*</span></label>
+                    <input {...field("name")} type="text" autoComplete="name" required placeholder="Masukkan nama lengkap"
+                      value={values.name} onChange={(e) => set("name", e.target.value)} />
+                    {err("name")}
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`${uid}-phone`}>Nomor WhatsApp <span className="req" aria-hidden="true">*</span></label>
+                    <input {...field("phone")} type="tel" inputMode="tel" autoComplete="tel" required placeholder="08xxxxxxxxxx"
+                      value={values.phone} onChange={(e) => set("phone", e.target.value)} />
+                    {err("phone")}
+                  </div>
+                  <div className="field field--full">
+                    <label htmlFor={`${uid}-vehicleId`}>Pilih Unit / Kendaraan <span className="req" aria-hidden="true">*</span></label>
+                    <div className="select">
+                      <select {...field("vehicleId")} required value={values.vehicleId}
+                        onChange={(e) => { set("vehicleId", e.target.value); onVehicleChange(e.target.value); }}>
+                        <option value="">Pilih unit kendaraan</option>
+                        {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                      </select>
+                      <Icon name="chevron" size={18} />
+                    </div>
+                    {err("vehicleId")}
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`${uid}-startDate`}>Tanggal Mulai Sewa <span className="req" aria-hidden="true">*</span></label>
+                    <input {...field("startDate")} type="date" required min={today} value={values.startDate} onChange={(e) => onStart(e.target.value)} />
+                    {err("startDate")}
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`${uid}-endDate`}>Tanggal Selesai Sewa <span className="req" aria-hidden="true">*</span></label>
+                    <input {...field("endDate")} type="date" required min={values.startDate || today} value={values.endDate} onChange={(e) => set("endDate", e.target.value)} />
+                    {err("endDate")}
+                  </div>
+                </div>
+
+                <fieldset className="service">
+                  <legend>Pilihan Layanan <span className="req" aria-hidden="true">*</span></legend>
+                  <div className="service__opts">
+                    {([["self-drive", "Tanpa Sopir", "(Self-drive)"], ["with-driver", "Dengan Sopir", ""]] as [ServiceType, string, string][]).map(([val, label, sub]) => (
+                      <label key={val} className={`radio-card${values.service === val ? " radio-card--on" : ""}`}>
+                        <input type="radio" name={`${uid}-service`} value={val} checked={values.service === val} onChange={() => set("service", val)} />
+                        <span className="radio-card__dot" aria-hidden="true" />
+                        <span>{label}{sub && <small>{sub}</small>}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="field">
+                  <label htmlFor={`${uid}-notes`}>Catatan <span className="opt">(Opsional)</span></label>
+                  <textarea id={`${uid}-notes`} rows={3} placeholder="Tulis kebutuhan atau pertanyaan lainnya..."
+                    value={values.notes} onChange={(e) => set("notes", e.target.value)} />
+                </div>
+
+                <div className="hp" aria-hidden="true">
+                  <label>Jangan diisi<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
+                </div>
+
+                <button type="submit" className="btn btn--primary btn--block" disabled={status === "loading"}>
+                  {status === "loading" ? <><span className="spinner" aria-hidden="true" /> Memproses…</> : "Submit Form"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

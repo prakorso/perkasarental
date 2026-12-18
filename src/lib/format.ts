@@ -1,6 +1,6 @@
 const rupiah = new Intl.NumberFormat("id-ID");
 
-export const formatRupiah = (n: number): string => `Rp${rupiah.format(Math.round(n))}`;
+export const formatRupiah = (n: number): string => `Rp ${rupiah.format(Math.round(n))}`;
 
 /** Normalisasi nomor Indonesia ke format 62xxxxxxxx. Mengembalikan null jika tidak valid. */
 export function normalizePhone(raw: string): string | null {
