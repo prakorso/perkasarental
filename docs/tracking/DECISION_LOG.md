@@ -54,3 +54,12 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-44 | Fase ini hanya desain frontend dengan data mock; berhenti setelah QA frontend. | Atas instruksi owner. Tidak ada backend tanpa persetujuan eksplisit. |
 | DL-45 | Branding belum final; semua identitas dipusatkan di `src/config/brand.ts`, logo placeholder berbasis teks. | Nama "Garasi Perkasa" di config hanyalah nama kerja sementara. |
 | DL-46 | Pembukaan WhatsApp dari form (DL-41/DL-43) dan modal detail unit dari v1 dihapus; tombol form "Submit Form" hanya demo. | Mengikuti brief baru; integrasi WhatsApp menunggu fase berikutnya. |
+
+## Fase Rental CMS Admin (frontend)
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-47 | CMS Admin dibangun sebagai bagian aplikasi Vite/React yang sama di bawah `/admin`, dimuat lazy (code-split); tanpa library routing baru (router mini berbasis History API). | Tidak mengubah stack. Dapat dipisah ke repo/deploy sendiri nanti sesuai arsitektur (repo/Netlify/Supabase terpisah) tanpa menulis ulang halaman. |
+| DL-48 | Grafik dibuat dengan SVG sendiri, tanpa library chart. | Menghindari dependensi baru untuk fase demo. Dapat diganti nanti. |
+| DL-49 | Marketing hanya satu menu sidebar dengan 4 tab; tidak ada menu Tracking & Integration. | Sesuai brief owner. |
+| DL-50 | Booking Under Review/Quoted tidak memblokir kalender; Waiting Payment = hold; Confirmed ke atas = blok. | Konsisten dengan keputusan produk sebelumnya. |

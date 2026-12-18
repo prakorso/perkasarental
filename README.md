@@ -23,4 +23,10 @@ Isi `brandLogo` dengan URL/impor gambar untuk mengganti logo; jika `null`, tampi
 - Unit & harga di `src/data/vehicles.ts` adalah contoh.
 - Nomor, email, lokasi, tautan sosial/legal = placeholder.
 
-Screenshot QA: `docs/screenshots/frontend-v2/`. Dokumen produk/arsitektur: [`docs/README.md`](docs/README.md).
+## Rental CMS Admin (frontend demo)
+
+Buka `/admin` (mis. `http://localhost:5173/admin`). Semua halaman memakai **data contoh** (`src/admin/mock.ts`); tidak ada backend, login, atau penyimpanan — tombol simpan hanya menampilkan toast demo. "Hari ini" dibekukan pada 18 Jan 2027 agar tampilan konsisten.
+
+Modul: Dashboard, Inquiry & Booking (+detail), Kalender Unit (harian/mingguan/bulanan), Unit & Inventory (+detail, tambah/edit), Pelanggan, Serah Terima & Pengembalian, Perawatan, Keuangan (Transaksi, Laporan, Biaya), Marketing & Analytics (Overview, SEO + editor artikel, Campaign, Website), Harga & Layanan, Pengguna, Pengaturan Umum. Kode ada di `src/admin/` (dimuat terpisah dari website pelanggan). Screenshot: `docs/screenshots/cms/`.
+
+Screenshot website pelanggan: `docs/screenshots/frontend-v2/`. Dokumen produk/arsitektur: [`docs/README.md`](docs/README.md).
