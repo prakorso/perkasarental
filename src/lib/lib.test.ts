@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { formatRupiah, normalizePhone } from "./format";
+import { toISODate, validateInquiry, type InquiryValues } from "./validation";
+
+const ids = ["avanza", "innova"];
+const ok: InquiryValues = {
+  name: "Budi", phone: "081234567890", vehicleId: "avanza",
+  startDate: "2030-01-10", endDate: "2030-01-12", service: "self-drive", notes: "",
+};
+
+describe("format", () => {
+  it("formats rupiah with space", () => expect(formatRupiah(450000)).toBe("Rp 450.000"));
+  it("normalizes phones", () => {
+    expect(normalizePhone("0812-3456-7890")).toBe("6281234567890");
+    expect(normalizePhone("+6281234567890")).toBe("6281234567890");
+    expect(normalizePhone("12345")).toBeNull();
+  });
+});
+
+describe("validateInquiry", () => {
+  it("accepts valid input", () => expect(validateInquiry(ok, "2030-01-01", ids)).toEqual({}));
+  it("requires required fields", () => {
+    const e = validateInquiry({ ...ok, name: "", phone: "", vehicleId: "", startDate: "", endDate: "" }, "2030-01-01", ids);
+    expect(Object.keys(e).sort()).toEqual(["endDate", "name", "phone", "startDate", "vehicleId"]);
+  });
+  it("rejects end before start", () =>
+    expect(validateInquiry({ ...ok, endDate: "2030-01-09" }, "2030-01-01", ids).endDate).toBeTruthy());
+  it("allows same-day end", () =>
+    expect(validateInquiry({ ...ok, endDate: "2030-01-10" }, "2030-01-01", ids).endDate).toBeUndefined());
+  it("rejects past start", () =>
+    expect(validateInquiry(ok, "2030-02-01", ids).startDate).toBeTruthy());
+  it("rejects unknown vehicle", () =>
+    expect(validateInquiry({ ...ok, vehicleId: "x" }, "2030-01-01", ids).vehicleId).toBeTruthy());
+  it("toISODate uses local date", () => expect(toISODate(new Date(2030, 0, 5))).toBe("2030-01-05"));
+});
+
+import { estimate, rentalDays } from "./pricing";
+describe("pricing", () => {
+  const v = { id: "x", name: "X", seats: 7, transmission: "Manual" as const, pricePerDay: 450000, driverPerDay: 300000, image: "" };
+  it("menghitung hari inklusif", () => {
+    expect(rentalDays("2027-01-10", "2027-01-10")).toBe(1);
+    expect(rentalDays("2027-01-10", "2027-01-12")).toBe(3);
+    expect(rentalDays("", "2027-01-12")).toBe(0);
+    expect(rentalDays("2027-01-12", "2027-01-10")).toBe(0);
+  });
+  it("estimasi berbeda untuk dengan/tanpa sopir", () => {
+    expect(estimate(v, "self-drive", "2027-01-10", "2027-01-12").total).toBe(1350000);
+    expect(estimate(v, "with-driver", "2027-01-10", "2027-01-12").total).toBe(2250000);
+    expect(estimate(undefined, "self-drive", "2027-01-10", "2027-01-12").total).toBe(0);
+  });
+});

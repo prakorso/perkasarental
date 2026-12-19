@@ -1,0 +1,39 @@
+import type { InquiryValues } from "./validation";
+
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+export const backendConfigured = Boolean(URL_ && KEY);
+
+export type InquiryErrorCode = "invalid" | "rate_limited" | "network";
+export class InquiryError extends Error {
+  constructor(public code: InquiryErrorCode, message: string) { super(message); }
+}
+
+const utm = (): Record<string, string> => {
+  const p = new URLSearchParams(location.search); const o: Record<string, string> = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign"]) { const v = p.get(k); if (v) o[k] = v.slice(0, 80); }
+  if (document.referrer) { try { o.referrer = new URL(document.referrer).hostname.slice(0, 80); } catch { /* abaikan */ } }
+  return o;
+};
+
+/** Mengirim inquiry ke Supabase (RPC submit_inquiry). Tanpa env → mode demo (tidak ada data terkirim). */
+export async function submitInquiry(v: InquiryValues, vehicleLabel: string, honeypot: string): Promise<{ code: string; demo: boolean }> {
+  if (!backendConfigured) { await new Promise((r) => setTimeout(r, 1200)); return { code: "DEMO", demo: true }; }
+  let res: Response;
+  try {
+    res = await fetch(`${URL_}/rest/v1/rpc/submit_inquiry`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: KEY!, Authorization: `Bearer ${KEY}` },
+      body: JSON.stringify({
+        p_name: v.name, p_whatsapp: v.phone, p_vehicle: vehicleLabel, p_start: v.startDate, p_end: v.endDate,
+        p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_website: honeypot, p_source: utm(),
+      }),
+    });
+  } catch { throw new InquiryError("network", "Koneksi bermasalah. Coba lagi."); }
+  if (res.ok) return { code: (await res.json()) as string, demo: false };
+  const body = await res.json().catch(() => ({}));
+  const msg = String(body?.message ?? "");
+  if (msg.includes("rate_limited")) throw new InquiryError("rate_limited", "Terlalu banyak permintaan dari nomor ini. Coba lagi nanti.");
+  if (msg.startsWith("invalid_")) throw new InquiryError("invalid", "Data tidak valid. Periksa kembali isian Anda.");
+  throw new InquiryError("network", "Permintaan gagal dikirim. Coba lagi.");
+}

@@ -1,31 +1,31 @@
-# Garasi Perkasa OS
+# Garasi Perkasa — Customer-Facing Rental Website (Frontend Design Only)
 
-Garasi Perkasa is the car rental business of the Perkasa ecosystem. **Garasi Perkasa OS** is its operating system: website management (CMS), rental operations, a dedicated Finance OS, and marketing analytics, in one admin dashboard. It is a separate application with separate data from Perkasa Motors (vehicle trading).
+**Status:** Tahap 1–2 dimulai (branch `feat/backend-foundation`). Form website menyimpan inquiry ke Supabase; CMS memakai login Owner dan menampilkan inquiry langsung. Modul CMS lain masih data contoh. Lihat [`supabase/README.md`](supabase/README.md). Tanpa `.env.local` aplikasi berjalan dalam mode demo.
 
-## Status
+## Menjalankan
 
-**Documentation and planning only. No application code exists yet.** The product requirements and roadmap are a draft awaiting owner approval.
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + build produksi ke dist/
+npm test           # unit test validasi & format
+```
 
-## Rule for all development
+## Branding (belum final)
 
-> **Development must follow the approved [PRD](docs/product/PRD.md) and the [roadmap](docs/roadmap/DEVELOPMENT_ROADMAP.md).**
-> Do not start Phase 1, change requirements, or add features outside the requirements register without an approved entry in the [decision log](docs/tracking/DECISION_LOG.md). If the PRD and any other document disagree, the PRD wins.
+Semua identitas ada di **`src/config/brand.ts`**: `brandName`, `brandLogo`, `brandTagline`, `contactWhatsApp`, `brandEmail`, `socialLinks`, dll.
+Isi `brandLogo` dengan URL/impor gambar untuk mengganti logo; jika `null`, tampil placeholder teks. Semua nilai sekarang adalah placeholder.
 
-Before writing code, a developer or AI coding agent should read, in this order:
+## Konten sementara
 
-1. [docs/product/PRD.md](docs/product/PRD.md), the single source of truth
-2. [docs/product/SCOPE_AND_REQUIREMENTS.md](docs/product/SCOPE_AND_REQUIREMENTS.md), the requirement register (IDs, priorities, acceptance criteria)
-3. The architecture documents in [docs/architecture/](docs/architecture/)
-4. The plan for the current phase in [docs/roadmap/](docs/roadmap/)
-5. [docs/tracking/OPEN_QUESTIONS.md](docs/tracking/OPEN_QUESTIONS.md), to see which decisions are still open
+- Foto di `src/assets/*.webp` adalah **potongan dari mockup** (resolusi rendah) — ganti dengan foto asli.
+- Unit & harga di `src/data/vehicles.ts` adalah contoh.
+- Nomor, email, lokasi, tautan sosial/legal = placeholder.
 
-Full index: [docs/README.md](docs/README.md).
+## Rental CMS Admin (frontend demo)
 
-## Non-negotiable constraints
+Buka `/admin` (mis. `http://localhost:5173/admin`). Semua halaman memakai **data contoh** (`src/admin/mock.ts`); tidak ada backend, login, atau penyimpanan — tombol simpan hanya menampilkan toast demo. "Hari ini" dibekukan pada 18 Jan 2027 agar tampilan konsisten.
 
-- Separate repository, Netlify site and Supabase project; no shared tables, keys or finance with Perkasa Motors.
-- Booking requests never block availability; holds and confirmed bookings do.
-- Deposits are liabilities, not revenue. The ledger is immutable.
-- Authorization lives in the database (RLS), and the tests are a release gate.
-- No secrets in the repository.
-- No merge to `main` and no production deployment without explicit owner approval.
+Modul: Dashboard, Inquiry & Booking (+detail), Kalender Unit (harian/mingguan/bulanan), Unit & Inventory (+detail, tambah/edit), Pelanggan, Serah Terima & Pengembalian, Perawatan, Keuangan (Transaksi, Laporan, Biaya), Marketing & Analytics (Overview, SEO + editor artikel, Campaign, Website), Harga & Layanan, Pengguna, Pengaturan Umum. Kode ada di `src/admin/` (dimuat terpisah dari website pelanggan). Screenshot: `docs/screenshots/cms/`.
+
+Screenshot website pelanggan: `docs/screenshots/frontend-v2/`. Dokumen produk/arsitektur: [`docs/README.md`](docs/README.md).

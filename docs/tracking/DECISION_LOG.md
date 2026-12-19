@@ -37,3 +37,38 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-30 | 2026-12-15 | **Correction of an earlier assumption.** The first brief described the reference dashboard as a vehicle-trading dashboard. Evidence shows `lplgp.netlify.app` is the Rumah123 LPWA landing-page builder (see [audit](../garasi-perkasa-architecture-audit.md)). The trading admin is `perkasamotors.id/admin` (Next.js, login-gated, not inspected). |
 | DL-31 | 2026-12-15 | **Supersession.** [garasi-perkasa-architecture-alignment.md](../garasi-perkasa-architecture-alignment.md) is superseded by the PRD where they differ: its scope was a rental website with booking only, its MVP estimate (41 to 61 days) covered that narrower scope, it stored availability as dates (now time ranges), and its stack was stated as recommended without the S-1 gate. Its hold, overlap and availability design is retained and refined in the PRD. Both earlier documents remain unmodified as history. |
 | DL-32 | 2026-12-15 | **Fact.** The documentation branch `docs/garasi-perkasa-os-prd` is cut from `claude/amazing-hamilton-95ao8m`, which is currently the repository's only other branch and its default branch; no `main` exists. |
+
+## Scope change requested by the owner (2026-12-15, after PRD draft)
+
+| ID | Decision | Effect |
+|---|---|---|
+| DL-40 | **Owner asked to execute immediately** with a first slice: a rental landing page showing units, "starting from" prices and with-driver prices, plus a registration form that **opens WhatsApp** where admin continues with documents. This overrides "wait for PRD approval" for this slice only; the PRD itself stays unapproved and Phases 1 to 7 are not authorized. | Branch `feat/landing-page-v1`, static React app, no backend yet |
+| DL-41 | The booking form sends a prefilled WhatsApp message with a client-generated lead code. It does **not** create a booking record, so RENT-013 (server-stored request) is **not** satisfied by this slice. Availability, holds and quotes are not enforced. Estimates are indicative. | Interim conversion path; replaced by `submit-booking` in Phase 3 |
+| DL-42 | Vehicle data and prices live in `src/data/vehicles.sample.ts` as **sample data**, flagged with an on-page banner. Prices are illustrative, not approved. | Must be replaced before any public launch; later moves to the database (D-21) |
+| DL-43 | The WhatsApp number comes from `VITE_WHATSAPP_NUMBER`; none is committed. The form is disabled until it is set. | Owner supplies number |
+
+## Fase desain frontend v2
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-44 | Fase ini hanya desain frontend dengan data mock; berhenti setelah QA frontend. | Atas instruksi owner. Tidak ada backend tanpa persetujuan eksplisit. |
+| DL-45 | Branding belum final; semua identitas dipusatkan di `src/config/brand.ts`, logo placeholder berbasis teks. | Nama "Garasi Perkasa" di config hanyalah nama kerja sementara. |
+| DL-46 | Pembukaan WhatsApp dari form (DL-41/DL-43) dan modal detail unit dari v1 dihapus; tombol form "Submit Form" hanya demo. | Mengikuti brief baru; integrasi WhatsApp menunggu fase berikutnya. |
+
+## Fase Rental CMS Admin (frontend)
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-47 | CMS Admin dibangun sebagai bagian aplikasi Vite/React yang sama di bawah `/admin`, dimuat lazy (code-split); tanpa library routing baru (router mini berbasis History API). | Tidak mengubah stack. Dapat dipisah ke repo/deploy sendiri nanti sesuai arsitektur (repo/Netlify/Supabase terpisah) tanpa menulis ulang halaman. |
+| DL-48 | Grafik dibuat dengan SVG sendiri, tanpa library chart. | Menghindari dependensi baru untuk fase demo. Dapat diganti nanti. |
+| DL-49 | Marketing hanya satu menu sidebar dengan 4 tab; tidak ada menu Tracking & Integration. | Sesuai brief owner. |
+| DL-50 | Booking Under Review/Quoted tidak memblokir kalender; Waiting Payment = hold; Confirmed ke atas = blok. | Konsisten dengan keputusan produk sebelumnya. |
+
+## Fase backend (mulai Tahap 1–2)
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-51 | Backend memakai project Supabase baru `perkasarent.id` (terpisah dari Finance Plan dan Perkasa Motors). | Atas arahan owner. Project lain tidak disentuh. |
+| DL-52 | `anon` tanpa hak tabel; satu-satunya pintu publik adalah RPC `submit_inquiry`. Akses data lewat allowlist `admin_users` + RLS. | Peringatan advisor 0028/0029 untuk `submit_inquiry` dan `is_admin` disengaja. |
+| DL-53 | Katalog website masih statis; inquiry menyimpan nama unit sebagai teks (`requested_vehicle`). | Katalog berbasis database menyusul di Tahap 3. |
+| DL-54 | Pembatasan spam saat ini: honeypot + maks 5 inquiry/nomor/jam. CAPTCHA belum ada. | Perlu dipertimbangkan sebelum website publik. |
