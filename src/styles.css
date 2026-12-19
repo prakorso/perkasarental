@@ -222,3 +222,14 @@ textarea { resize: vertical; min-height: 84px; }
   .footer nav a, .footer__contact a, .footer__legal a { display: inline-block; padding: 12px 0; }
   .footer nav li + li { margin-top: 0; }
 }
+
+/* Estimasi harga di form */
+.radio-card__price { margin-top: 2px; color: var(--red); font-weight: 600; }
+.quote { margin: 4px 0 18px; padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fafafa; }
+.quote dl { margin: 0; display: grid; gap: 6px; }
+.quote dl div { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; }
+.quote dt { color: #3b3d40; } .quote dd { margin: 0; font-weight: 600; }
+.quote__total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; }
+.quote__total strong { color: var(--red); font-size: 1.25rem; }
+.quote__hint { margin: 6px 0 0; font-size: .82rem; color: #3b3d40; }
+.quote__note { margin: 8px 0 0; font-size: .75rem; color: #6b6d70; }

@@ -9,12 +9,14 @@ export interface Vehicle {
   transmission: "Manual" | "Automatic";
   /** Harga mulai dari per hari (IDR). CONTOH — bukan harga final. */
   pricePerDay: number;
+  /** Tambahan sopir per hari (IDR). CONTOH — bukan harga final. */
+  driverPerDay: number;
   image: string;
 }
 
 /** DATA CONTOH untuk fase desain. Nama, spesifikasi, harga, dan foto adalah placeholder. */
 export const vehicles: Vehicle[] = [
-  { id: "avanza", name: "Toyota Avanza", seats: 7, transmission: "Manual", pricePerDay: 450000, image: avanza },
-  { id: "innova", name: "Toyota Innova", seats: 7, transmission: "Automatic", pricePerDay: 750000, image: innova },
-  { id: "xpander", name: "Mitsubishi Xpander", seats: 7, transmission: "Automatic", pricePerDay: 650000, image: xpander },
+  { id: "avanza", name: "Toyota Avanza", seats: 7, transmission: "Manual", pricePerDay: 450000, driverPerDay: 300000, image: avanza },
+  { id: "innova", name: "Toyota Innova", seats: 7, transmission: "Automatic", pricePerDay: 750000, driverPerDay: 350000, image: innova },
+  { id: "xpander", name: "Mitsubishi Xpander", seats: 7, transmission: "Automatic", pricePerDay: 650000, driverPerDay: 350000, image: xpander },
 ];

@@ -33,3 +33,19 @@ describe("validateInquiry", () => {
     expect(validateInquiry({ ...ok, vehicleId: "x" }, "2030-01-01", ids).vehicleId).toBeTruthy());
   it("toISODate uses local date", () => expect(toISODate(new Date(2030, 0, 5))).toBe("2030-01-05"));
 });
+
+import { estimate, rentalDays } from "./pricing";
+describe("pricing", () => {
+  const v = { id: "x", name: "X", seats: 7, transmission: "Manual" as const, pricePerDay: 450000, driverPerDay: 300000, image: "" };
+  it("menghitung hari inklusif", () => {
+    expect(rentalDays("2027-01-10", "2027-01-10")).toBe(1);
+    expect(rentalDays("2027-01-10", "2027-01-12")).toBe(3);
+    expect(rentalDays("", "2027-01-12")).toBe(0);
+    expect(rentalDays("2027-01-12", "2027-01-10")).toBe(0);
+  });
+  it("estimasi berbeda untuk dengan/tanpa sopir", () => {
+    expect(estimate(v, "self-drive", "2027-01-10", "2027-01-12").total).toBe(1350000);
+    expect(estimate(v, "with-driver", "2027-01-10", "2027-01-12").total).toBe(2250000);
+    expect(estimate(undefined, "self-drive", "2027-01-10", "2027-01-12").total).toBe(0);
+  });
+});

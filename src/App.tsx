@@ -6,7 +6,7 @@ import { ServiceAdvantages } from "./components/ServiceAdvantages";
 import { RentalInquiryForm } from "./components/RentalInquiryForm";
 import { RentalSteps } from "./components/RentalSteps";
 import { Footer } from "./components/Footer";
-import { useScrollSpy } from "./lib/scroll";
+import { scrollToId, useScrollSpy } from "./lib/scroll";
 
 const SPY_IDS = ["beranda", "unit", "sewa", "cara-sewa", "tentang-kami"];
 
@@ -19,7 +19,7 @@ export default function App() {
       <Header activeId={active} />
       <main id="konten" tabIndex={-1}>
         <HeroSection />
-        <VehicleCatalog selectedId={vehicleId} onSelect={setVehicleId} />
+        <VehicleCatalog onSelect={(id) => { setVehicleId(id); scrollToId("sewa"); }} />
         <ServiceAdvantages />
         <RentalInquiryForm vehicleId={vehicleId} onVehicleChange={setVehicleId} />
         <RentalSteps />

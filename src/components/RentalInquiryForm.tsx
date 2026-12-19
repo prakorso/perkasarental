@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { vehicles } from "../data/vehicles";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
+import { estimate } from "../lib/pricing";
+import { formatRupiah } from "../lib/format";
 import formSide from "../assets/form-side.webp";
 import { InquiryError, submitInquiry } from "../lib/api";
 
@@ -27,6 +29,9 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
 
   const errors: InquiryErrors = useMemo(() => validateInquiry(values, today, ids), [values, today, ids]);
   const show = (k: keyof InquiryErrors) => (submitted ? errors[k] : undefined);
+
+  const vehicle = vehicles.find((x) => x.id === values.vehicleId);
+  const quote = estimate(vehicle, values.service, values.startDate, values.endDate);
 
   const set = <K extends keyof InquiryValues>(k: K, val: InquiryValues[K]) => setValues((v) => ({ ...v, [k]: val }));
 
@@ -133,11 +138,29 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                       <label key={val} className={`radio-card${values.service === val ? " radio-card--on" : ""}`}>
                         <input type="radio" name={`${uid}-service`} value={val} checked={values.service === val} onChange={() => set("service", val)} />
                         <span className="radio-card__dot" aria-hidden="true" />
-                        <span>{label}{sub && <small>{sub}</small>}</span>
+                        <span>{label}{sub && <small>{sub}</small>}
+                          {vehicle && <small className="radio-card__price">{val === "with-driver" ? `+ ${formatRupiah(vehicle.driverPerDay)} / hari` : `${formatRupiah(vehicle.pricePerDay)} / hari`}</small>}
+                        </span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
+
+                <div className="quote" aria-live="polite">
+                  {!vehicle ? <p className="quote__hint">Pilih unit untuk melihat estimasi harga.</p> : (
+                    <>
+                      <dl>
+                        <div><dt>Sewa {vehicle.name}</dt><dd>{formatRupiah(vehicle.pricePerDay)} / hari</dd></div>
+                        {values.service === "with-driver" && <div><dt>Tambahan sopir</dt><dd>{formatRupiah(vehicle.driverPerDay)} / hari</dd></div>}
+                        <div><dt>Tarif per hari</dt><dd>{formatRupiah(quote.perDay)}</dd></div>
+                        {quote.days > 0 && <div><dt>Durasi</dt><dd>{quote.days} hari</dd></div>}
+                      </dl>
+                      <p className="quote__total"><span>{quote.days > 0 ? "Estimasi total" : "Estimasi per hari"}</span><strong>{formatRupiah(quote.days > 0 ? quote.total : quote.perDay)}</strong></p>
+                      {quote.days === 0 && <p className="quote__hint">Isi tanggal sewa untuk melihat total.</p>}
+                    </>
+                  )}
+                  <p className="quote__note">Estimasi awal, belum termasuk biaya lain. Harga final dikonfirmasi tim kami lewat WhatsApp.</p>
+                </div>
 
                 <div className="field">
                   <label htmlFor={`${uid}-notes`}>Catatan <span className="opt">(Opsional)</span></label>
