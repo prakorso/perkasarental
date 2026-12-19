@@ -2,6 +2,8 @@ import { useState } from "react";
 import { PageHeader } from "../Shell";
 import { Badge, Button, Card, DataTable, Field, useToast, DEMO } from "../ui";
 import { brand } from "../../config/brand";
+import { backendConfigured } from "../supabase";
+import { SiteSettingsForm } from "../SiteSettingsForm";
 import { fmtRp, vehicles } from "../mock";
 
 const services = [{ n: "Tanpa Sopir (Self-drive)", d: "Penyewa mengemudi sendiri.", on: true }, { n: "Dengan Sopir", d: "Sopir disediakan; tarif tambahan per hari.", on: true }, { n: "Antar-Jemput Unit", d: "Pengantaran unit ke lokasi penyewa.", on: false }];
@@ -47,7 +49,9 @@ export function GeneralSettings() {
   return (
     <>
       <PageHeader title="Pengaturan Umum" subtitle="Informasi bisnis dan preferensi dasar." />
+      {backendConfigured && <SiteSettingsForm />}
       <form onSubmit={(e) => { e.preventDefault(); toast(DEMO); }}>
+        {backendConfigured ? null : (
         <Card title="Informasi Bisnis">
           <div className="adm-formgrid">
             <Field label="Nama brand"><input defaultValue={brand.brandName} /></Field>
@@ -58,6 +62,7 @@ export function GeneralSettings() {
           </div>
           <p className="adm-note">Saat ini nilai brand dibaca dari <code>src/config/brand.ts</code>; mengubahnya di sini belum berpengaruh pada website.</p>
         </Card>
+        )}
         <Card title="Preferensi">
           <div className="adm-formgrid">
             <Field label="Zona waktu"><select defaultValue="Asia/Jakarta"><option>Asia/Jakarta</option><option>Asia/Makassar</option><option>Asia/Jayapura</option></select></Field>

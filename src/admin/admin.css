@@ -253,3 +253,9 @@ body { background: #f5f5f6; }
 .adm-login__box .adm-btn { margin-top: 6px; }
 .adm-login__err { color: var(--red); font-size: .84rem; margin: 4px 0; }
 .adm-side__out { background: none; border: 0; cursor: pointer; width: 100%; text-align: left; }
+
+/* Unggah gambar (Pengaturan Umum) */
+.adm-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adm-upload__thumb { width: 96px; height: 60px; object-fit: contain; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; background: var(--soft, #f6f6f6); }
+.adm-upload__thumb--empty { display: grid; place-items: center; font-size: .75rem; color: var(--muted, #666); }
+.adm-formgrid textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; resize: vertical; }
