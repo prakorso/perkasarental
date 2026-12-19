@@ -9,6 +9,7 @@ const paths: Record<string, ReactNode> = {
   car: <><path d="M5 16V11l1.8-4.2A2 2 0 0 1 8.6 5.600h6.800a2 2 0 0 1 1.800 1.200L19 11v5" /><rect x="3.500" y="11" width="17" height="6" rx="2" /><circle cx="7.500" cy="14" r=".6" /><circle cx="16.500" cy="14" r=".6" /><path d="M6.500 17v2M17.500 17v2" /></>,
   chat: <><path d="M4 20l1.200-4A8.500 8.500 0 1 1 8.200 19L4 20z" /><path d="M9 9.500c.2 2.300 2.300 4.400 5 5l1.200-1.300-1.800-1-.8.700c-.8-.3-1.800-1.200-2.100-2.100l.7-.8-1-1.800L9 9.500z" /></>,
   key: <><circle cx="8" cy="15.500" r="4" /><path d="m11 12.500 8.500-8.500M16 7.500l2.500 2.500M14 9.500l2 2" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.500M12 7.600v.1" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   instagram: <><rect x="3.500" y="3.500" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17" cy="7" r=".8" fill="currentColor" /></>,
   tiktok: <path d="M14 3v11.500a3.500 3.500 0 1 1-3.500-3.500M14 3c.3 2.600 2 4.300 4.500 4.500" />,

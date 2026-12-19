@@ -233,3 +233,12 @@ textarea { resize: vertical; min-height: 84px; }
 .quote__total strong { color: var(--red); font-size: 1.25rem; }
 .quote__hint { margin: 6px 0 0; font-size: .82rem; color: #3b3d40; }
 .quote__note { margin: 8px 0 0; font-size: .75rem; color: #6b6d70; }
+
+/* Info biaya sopir */
+.radio-wrap { position: relative; }
+.radio-wrap .radio-card { height: 100%; }
+.info-btn { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #55575b; cursor: pointer; }
+.info-btn:hover, .info-btn[aria-expanded="true"] { background: #f1e3e3; color: var(--red); }
+.info-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.info-pop { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(280px, 100%); margin: 0; padding: 10px 12px; border-radius: 10px; background: #1b1c1e; color: #fff; font-size: .78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.2); visibility: hidden; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.radio-wrap:hover .info-pop, .info-btn:focus-visible + .info-pop, .info-pop--on { visibility: visible; opacity: 1; }

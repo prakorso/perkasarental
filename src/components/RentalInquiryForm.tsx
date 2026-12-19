@@ -7,6 +7,8 @@ import { formatRupiah } from "../lib/format";
 import formSide from "../assets/form-side.webp";
 import { InquiryError, submitInquiry } from "../lib/api";
 
+const DRIVER_NOTE = "Biaya ini hanya untuk jasa sopir. Belum termasuk bensin, tol, parkir, dan biaya perjalanan lainnya.";
+
 interface Props { vehicleId: string; onVehicleChange: (id: string) => void; }
 
 const initial = (vehicleId: string): InquiryValues => ({
@@ -22,6 +24,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
   const [result, setResult] = useState<{ code: string; demo: boolean } | null>(null);
   const [failure, setFailure] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [showDriverInfo, setShowDriverInfo] = useState(false);
   const ids = useMemo(() => vehicles.map((v) => v.id), []);
 
   // Sinkron dua arah: pilihan dari katalog -> form.
@@ -135,13 +138,25 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   <legend>Pilihan Layanan <span className="req" aria-hidden="true">*</span></legend>
                   <div className="service__opts">
                     {([["self-drive", "Tanpa Sopir", "(Self-drive)"], ["with-driver", "Dengan Sopir", ""]] as [ServiceType, string, string][]).map(([val, label, sub]) => (
-                      <label key={val} className={`radio-card${values.service === val ? " radio-card--on" : ""}`}>
-                        <input type="radio" name={`${uid}-service`} value={val} checked={values.service === val} onChange={() => set("service", val)} />
-                        <span className="radio-card__dot" aria-hidden="true" />
-                        <span>{label}{sub && <small>{sub}</small>}
-                          {vehicle && <small className="radio-card__price">{val === "with-driver" ? `+ ${formatRupiah(vehicle.driverPerDay)} / hari` : `${formatRupiah(vehicle.pricePerDay)} / hari`}</small>}
-                        </span>
-                      </label>
+                      <div key={val} className="radio-wrap">
+                        <label className={`radio-card${values.service === val ? " radio-card--on" : ""}`}>
+                          <input type="radio" name={`${uid}-service`} value={val} checked={values.service === val} onChange={() => set("service", val)} />
+                          <span className="radio-card__dot" aria-hidden="true" />
+                          <span>{label}{sub && <small>{sub}</small>}
+                            {vehicle && <small className="radio-card__price">{val === "with-driver" ? `+ ${formatRupiah(vehicle.driverPerDay)} / hari` : `${formatRupiah(vehicle.pricePerDay)} / hari`}</small>}
+                          </span>
+                        </label>
+                        {val === "with-driver" && (
+                          <>
+                            <button type="button" className="info-btn" aria-label="Info biaya sopir" aria-expanded={showDriverInfo} aria-controls={`${uid}-driver-info`}
+                              onClick={() => setShowDriverInfo((x) => !x)} onBlur={() => setShowDriverInfo(false)}
+                              onKeyDown={(e) => { if (e.key === "Escape") setShowDriverInfo(false); }}>
+                              <Icon name="info" size={18} />
+                            </button>
+                            <p id={`${uid}-driver-info`} role="tooltip" className={`info-pop${showDriverInfo ? " info-pop--on" : ""}`}>{DRIVER_NOTE}</p>
+                          </>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </fieldset>
@@ -159,7 +174,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                       {quote.days === 0 && <p className="quote__hint">Isi tanggal sewa untuk melihat total.</p>}
                     </>
                   )}
-                  <p className="quote__note">Estimasi awal, belum termasuk biaya lain. Harga final dikonfirmasi tim kami lewat WhatsApp.</p>
+                  <p className="quote__note">{values.service === "with-driver" ? "Biaya sopir belum termasuk bensin, tol, parkir, dll. " : ""}Estimasi awal, belum termasuk biaya lain. Harga final dikonfirmasi tim kami lewat WhatsApp.</p>
                 </div>
 
                 <div className="field">
