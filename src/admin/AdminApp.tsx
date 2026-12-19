@@ -12,6 +12,8 @@ import { MaintenancePage } from "./pages/Maintenance";
 import { Finance } from "./pages/Finance";
 import { Marketing, ArticleEditor } from "./pages/Marketing";
 import { PricingPage, UsersPage, GeneralSettings } from "./pages/Settings";
+import { AuthGate } from "./Auth";
+import { backendConfigured } from "./supabase";
 import "./admin.css";
 
 function Route() {
@@ -39,5 +41,6 @@ export default function AdminApp() {
     const prev = document.title; document.title = "Admin Rental (Demo)";
     return () => { m.remove(); document.title = prev; };
   }, []);
-  return <ToastProvider><Shell><Route /></Shell></ToastProvider>;
+  const app = <ToastProvider><Shell><Route /></Shell></ToastProvider>;
+  return backendConfigured ? <AuthGate>{app}</AuthGate> : app;
 }

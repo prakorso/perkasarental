@@ -3,10 +3,10 @@ import { vehicles } from "../data/vehicles";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
 import formSide from "../assets/form-side.webp";
+import { InquiryError, submitInquiry } from "../lib/api";
 
 interface Props { vehicleId: string; onVehicleChange: (id: string) => void; }
 
-const MOCK_DELAY_MS = 1200;
 const initial = (vehicleId: string): InquiryValues => ({
   name: "", phone: "", vehicleId, startDate: "", endDate: "", service: "self-drive", notes: "",
 });
@@ -17,6 +17,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
   const [values, setValues] = useState<InquiryValues>(() => initial(vehicleId));
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [result, setResult] = useState<{ code: string; demo: boolean } | null>(null);
+  const [failure, setFailure] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const ids = useMemo(() => vehicles.map((v) => v.id), []);
 
@@ -41,12 +43,14 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
       }
       return;
     }
-    // MOCK: tidak ada pengiriman data. Hanya simulasi status loading -> sukses.
-    setStatus("loading");
-    window.setTimeout(() => setStatus("success"), MOCK_DELAY_MS);
+    setStatus("loading"); setFailure("");
+    const label = vehicles.find((x) => x.id === values.vehicleId)?.name ?? values.vehicleId;
+    submitInquiry(values, label, honeypot)
+      .then((r) => { setResult(r); setStatus("success"); })
+      .catch((err: unknown) => { setFailure(err instanceof InquiryError ? err.message : "Terjadi kesalahan. Coba lagi."); setStatus("idle"); });
   };
 
-  const reset = () => { setValues(initial(vehicleId)); setSubmitted(false); setStatus("idle"); };
+  const reset = () => { setValues(initial(vehicleId)); setSubmitted(false); setStatus("idle"); setResult(null); setFailure(""); };
 
   const field = (k: keyof InquiryErrors) => ({
     id: `${uid}-${k}`,
@@ -73,8 +77,14 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
             {status === "success" ? (
               <div className="success" role="status">
                 <span className="success__icon"><Icon name="check" size={30} stroke={2.2} /></span>
-                <h3>Permintaan tervalidasi</h3>
-                <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan, dan belum ada pesan WhatsApp yang dibuat.</p>
+                {result?.demo ? (
+                  <><h3>Permintaan tervalidasi</h3>
+                  <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan.</p></>
+                ) : (
+                  <><h3>Permintaan terkirim</h3>
+                  <p>Terima kasih. Tim kami akan menghubungi Anda melalui WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
+                  <p>Kode permintaan Anda: <strong>{result?.code}</strong></p></>
+                )}
                 <button type="button" className="btn btn--outline" onClick={reset}>Isi form lagi</button>
               </div>
             ) : (
@@ -139,6 +149,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   <label>Jangan diisi<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
                 </div>
 
+                {failure && <p className="field__error" role="alert">{failure}</p>}
                 <button type="submit" className="btn btn--primary btn--block" disabled={status === "loading"}>
                   {status === "loading" ? <><span className="spinner" aria-hidden="true" /> Memproses…</> : "Submit Form"}
                 </button>

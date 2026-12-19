@@ -4,6 +4,8 @@ import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, Modal, PayBadg
 import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, INQUIRY_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
+import { LiveInquiries } from "../LiveInquiries";
+import { backendConfigured } from "../supabase";
 
 type View = "booking" | "inquiry";
 
@@ -31,6 +33,7 @@ export function Bookings() {
     <>
       <PageHeader title="Inquiry & Booking" subtitle="Kelola permintaan sewa dari website hingga booking selesai."
         actions={<Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button>} />
+      {backendConfigured && view === "inquiry" && <LiveInquiries />}
       <Card flush>
         <div className="adm-pad">
           <Tabs label="Jenis daftar" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[

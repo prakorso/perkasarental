@@ -63,3 +63,12 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-48 | Grafik dibuat dengan SVG sendiri, tanpa library chart. | Menghindari dependensi baru untuk fase demo. Dapat diganti nanti. |
 | DL-49 | Marketing hanya satu menu sidebar dengan 4 tab; tidak ada menu Tracking & Integration. | Sesuai brief owner. |
 | DL-50 | Booking Under Review/Quoted tidak memblokir kalender; Waiting Payment = hold; Confirmed ke atas = blok. | Konsisten dengan keputusan produk sebelumnya. |
+
+## Fase backend (mulai Tahap 1–2)
+
+| ID | Keputusan | Catatan |
+|---|---|---|
+| DL-51 | Backend memakai project Supabase baru `perkasarent.id` (terpisah dari Finance Plan dan Perkasa Motors). | Atas arahan owner. Project lain tidak disentuh. |
+| DL-52 | `anon` tanpa hak tabel; satu-satunya pintu publik adalah RPC `submit_inquiry`. Akses data lewat allowlist `admin_users` + RLS. | Peringatan advisor 0028/0029 untuk `submit_inquiry` dan `is_admin` disengaja. |
+| DL-53 | Katalog website masih statis; inquiry menyimpan nama unit sebagai teks (`requested_vehicle`). | Katalog berbasis database menyusul di Tahap 3. |
+| DL-54 | Pembatasan spam saat ini: honeypot + maks 5 inquiry/nomor/jam. CAPTCHA belum ada. | Perlu dipertimbangkan sebelum website publik. |

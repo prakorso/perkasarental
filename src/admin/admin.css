@@ -245,3 +245,11 @@ body { background: #f5f5f6; }
 }
 @media (max-width: 600px) { .adm-chart { overflow-x: auto; } .adm-chart svg { min-width: 460px; } }
 @media (max-width: 520px) { .adm-grid--4 { grid-template-columns: minmax(0, 1fr); } .adm-kpi { padding: 16px; } }
+
+/* Login & backend */
+.adm-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #f5f5f6; }
+.adm-login__box { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; }
+.adm-login__box h1 { font-size: 1.4rem; margin-top: 16px; } .adm-login__box > p { color: var(--muted); font-size: .86rem; margin-bottom: 12px; }
+.adm-login__box .adm-btn { margin-top: 6px; }
+.adm-login__err { color: var(--red); font-size: .84rem; margin: 4px 0; }
+.adm-side__out { background: none; border: 0; cursor: pointer; width: 100%; text-align: left; }

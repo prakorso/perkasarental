@@ -4,6 +4,7 @@ import { BrandMark } from "../components/BrandMark";
 import { Icon, type IconName } from "../components/Icon";
 import { Link, useLocation } from "./router";
 import { bookings, notifications } from "./mock";
+import { supabase } from "./supabase";
 
 interface NavItem { to: string; label: string; icon: IconName; badge?: number; match?: string[] }
 const unread = bookings.filter((b) => b.status === "New Inquiry" || b.status === "Under Review").length;
@@ -65,6 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <a className="adm-side__site" href="/"><Icon name="back" size={16} /> Lihat website</a>
+        {supabase && <button type="button" className="adm-side__site adm-side__out" onClick={() => supabase!.auth.signOut()}><Icon name="logout" size={16} /> Keluar</button>}
       </aside>
       {open && <div className="adm-backdrop" onClick={() => setOpen(false)} />}
       <div className="adm-main">
