@@ -14,7 +14,7 @@ body { background: #f5f5f6; }
 .adm-side__site { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 12px; font-size: .8rem; color: #a9abb0; }
 .adm-side__site:hover { color: #fff; }
 .adm-main { min-width: 0; }
-.adm-main main { padding: 22px 32px 48px; max-width: 1480px; outline: none; }
+.adm-main main { padding: 22px 32px 48px; max-width: 1480px; margin-inline: auto; outline: none; }
 .adm-mobilebar { display: none; }
 .adm-backdrop { display: none; }
 
@@ -204,7 +204,7 @@ body { background: #f5f5f6; }
 
 /* Kalender */
 .adm-calbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 0; }
-.adm-calnav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .adm-calnav strong { font-size: .9rem; min-width: 150px; text-align: center; }
+.adm-calnav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; } .adm-calnav strong { font-size: .9rem; min-width: 150px; text-align: center; flex: 1 1 auto; }
 .adm-legend2 { display: flex; gap: 8px 18px; flex-wrap: wrap; padding: 10px 22px 14px; font-size: .76rem; color: #44464a; } .adm-legend2 li { display: flex; align-items: center; gap: 6px; } .adm-legend2 i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 .ev--confirmed { background: #2e9e5b; color: #fff; } .ev--active { background: #17191c; color: #fff; } .ev--hold { background: #f6d58b; color: #5a3d00; border: 1.5px dashed #c99200 !important; }
 .ev--maint { background: #8a8c90; color: #fff; } .ev--overdue { background: var(--red); color: #fff; } .ev--ret { box-shadow: inset -5px 0 0 #fff, inset -8px 0 0 var(--red); }

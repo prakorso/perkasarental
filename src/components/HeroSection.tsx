@@ -11,6 +11,7 @@ const highlights: { icon: IconName; label: string }[] = [
 export function HeroSection() {
   return (
     <section id="beranda" className="hero" aria-labelledby="hero-title">
+      <div className="hero__stage">
       <div className="container hero__inner">
         <div className="hero__copy">
           <p className="eyebrow">Sewa mobil di {brand.brandName}</p>
@@ -27,6 +28,7 @@ export function HeroSection() {
       </div>
       <div className="hero__media">
         <img src={heroCar} alt="Contoh unit MPV hitam (gambar sementara)" width={1148} height={696} fetchPriority="high" />
+      </div>
       </div>
     </section>
   );

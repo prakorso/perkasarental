@@ -52,7 +52,8 @@ main:focus { outline: none; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; background: #fff; }
-.hero__inner { position: relative; z-index: 1; padding-block: 44px 48px; min-height: 350px; }
+.hero__stage { position: relative; max-width: 1280px; margin-inline: auto; }
+.hero__inner { position: relative; z-index: 1; padding-block: 44px 48px; min-height: calc(min(100vw, 1280px) * 0.36); }
 .hero__copy { max-width: 470px; }
 .eyebrow { display: flex; align-items: center; gap: 12px; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .eyebrow::after { content: ""; width: 30px; height: 3px; background: var(--red); }
@@ -63,8 +64,8 @@ main:focus { outline: none; }
 .highlights li:first-child { padding-left: 0; }
 .highlights li + li { border-left: 1px solid var(--line); }
 .highlights__icon { color: var(--red); }
-.hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; clip-path: polygon(21% 0, 100% 0, 100% 100%, 0 100%); }
-.hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+.hero__media { position: absolute; right: 0; bottom: 0; width: 56%; aspect-ratio: 574 / 348; clip-path: polygon(21% 0, 100% 0, 100% 100%, 0 100%); }
+.hero__media img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Sections */
 .section { padding-block: 56px; }
@@ -73,7 +74,7 @@ main:focus { outline: none; }
 
 /* Catalog */
 .catalog { padding-top: 40px; }
-.grid-cards { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid-cards { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
 .vcard { width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; background: #f7f7f8; border: 2px solid transparent; border-radius: var(--radius); padding: 18px 22px 20px; box-shadow: var(--shadow); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .vcard:hover { border-color: var(--line); box-shadow: 0 6px 18px rgba(23,25,28,.1); }
 .vcard--selected, .vcard--selected:hover { border-color: var(--red); background: #fff; }
@@ -82,7 +83,7 @@ main:focus { outline: none; }
 .vcard__name { margin-top: 6px; font-weight: 700; font-size: 1.1rem; }
 .vcard__specs { margin-top: 8px; display: flex; gap: 20px; font-size: .82rem; color: #3b3d40; }
 .vcard__specs span { display: inline-flex; align-items: center; gap: 6px; }
-.vcard__foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.vcard__foot { margin-top: 14px; flex-wrap: wrap; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .vcard__from { display: block; font-size: .82rem; color: #3b3d40; }
 .vcard__price { display: block; font-weight: 700; font-size: 1.4rem; color: var(--red); line-height: 1.3; }
 .vcard__price small { font-size: .82rem; font-weight: 500; color: var(--ink); }
@@ -180,8 +181,9 @@ textarea { resize: vertical; min-height: 84px; }
   .inquiry__img { margin: 0 -18px -18px -18px; width: calc(100% + 36px); height: 150px; border-radius: 0; }
   .inquiry__intro { order: 0; }
 }
-@media (max-width: 860px) {
+@media (max-width: 819px) {
   .grid-cards { grid-template-columns: 1fr 1fr; }
+  .grid-cards > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
   .steps__list { flex-direction: column; align-items: stretch; gap: 20px; }
   .steps__arrow { display: none; }
   .hero__media { width: 50%; }
@@ -203,6 +205,7 @@ textarea { resize: vertical; min-height: 84px; }
   .container { padding-inline: 16px; }
   .section { padding-block: 40px; }
   .grid-cards, .adv-grid { grid-template-columns: 1fr; }
+  .grid-cards > li:last-child:nth-child(odd) { width: 100%; }
   .form-grid, .service__opts { grid-template-columns: 1fr; }
   .inquiry__panel { padding: 18px 16px; }
   .inquiry__box { padding: 12px; border-radius: 22px; }
@@ -212,3 +215,16 @@ textarea { resize: vertical; min-height: 84px; }
   .btn--sm { padding: 10px 12px; font-size: .8rem; gap: 6px; }
 }
 @media (max-width: 380px) { .brand__name { display: none; } }
+
+/* Layar sempit/zoom: target sentuh nyaman */
+@media (max-width: 760px) {
+  .footer nav a, .footer__contact a, .footer__legal a { display: inline-block; padding: 12px 0; }
+  .footer nav li + li { margin-top: 0; }
+}
+
+/* Layar lebar: hero sejajar dengan konten (tidak keluar dari kolom) */
+@media (min-width: 1200px) {
+  .hero__stage { max-width: 1120px; }
+  .hero__inner { min-height: calc(min(100vw, 1120px) * 0.4); }
+  .hero__media { right: 24px; width: 54%; }
+}
