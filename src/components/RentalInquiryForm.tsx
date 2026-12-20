@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 import { estimate } from "../lib/pricing";
 import { formatRupiah } from "../lib/format";
 import formSide from "../assets/form-side.webp";
-import { InquiryError, submitInquiry } from "../lib/api";
+import { InquiryError, getUnavailableRanges, overlapsRanges, submitInquiry, type DateRange } from "../lib/api";
 
 const DRIVER_NOTE = "Biaya ini hanya untuk jasa sopir. Belum termasuk bensin, tol, parkir, dan biaya perjalanan lainnya.";
 
@@ -25,6 +25,14 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
   const [failure, setFailure] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [showDriverInfo, setShowDriverInfo] = useState(false);
+  const [taken, setTaken] = useState<DateRange[]>([]);
+  useEffect(() => {
+    let live = true;
+    setTaken([]);
+    if (values.vehicleId) void getUnavailableRanges(values.vehicleId).then((r) => { if (live) setTaken(r); });
+    return () => { live = false; };
+  }, [values.vehicleId]);
+  const conflict = overlapsRanges(taken, values.startDate, values.endDate);
   const vehicles = catalog.vehicles;
   const ids = useMemo(() => vehicles.map((v) => v.id), [vehicles]);
 
@@ -162,6 +170,9 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   </div>
                 </fieldset>
 
+                {conflict && (
+                  <p className="avail-warn" role="status">Unit ini sudah terisi pada sebagian tanggal tersebut. Kamu tetap bisa mengirim permintaan, nanti tim kami bantu cari tanggal atau unit lain.</p>
+                )}
                 <div className="quote" aria-live="polite">
                   {!vehicle ? <p className="quote__hint">Pilih unit untuk melihat estimasi harga.</p> : (
                     <>
