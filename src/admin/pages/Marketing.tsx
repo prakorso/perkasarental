@@ -38,7 +38,7 @@ function Overview() {
         <Kpi icon="chart" label="Conversion Rate" value="6,0%" delta={1.2} />
       </div>
       <div className="adm-grid adm-grid--main">
-        <Card title="Tren Traffic & Leads"><LineChart label={`Traffic ${fmtNum(totalT)} dan leads ${totalL} selama Januari`} labels={trafficSeries.labels} series={[{ name: "Traffic", color: "#a5a7ab", values: trafficSeries.traffic }, { name: "Leads", color: "#c8101e", values: trafficSeries.leads.map((v) => v * 12) }]} /></Card>
+        <Card title="Tren Traffic & Leads"><LineChart label={`Traffic ${fmtNum(totalT)} dan leads ${totalL} selama Januari`} labels={trafficSeries.labels} series={[{ name: "Traffic", color: "#a5a7ab", values: trafficSeries.traffic }, { name: "Leads", color: "#e2010f", values: trafficSeries.leads.map((v) => v * 12) }]} /></Card>
         <Card title="Sumber Traffic"><Donut data={sources} center="14.320" sub="Traffic" /></Card>
       </div>
       <Card title="Halaman Terbaik" flush><PagesTable rows={sitePages.filter((p) => p.traffic > 0).slice(0, 5)} compact /></Card>
@@ -58,7 +58,7 @@ function Seo() {
         <Kpi icon="trend" label="Klik Pencarian" value={fmtNum(seo.clicks)} />
         <Kpi icon="eye" label="Impresi Pencarian" value={fmtNum(seo.impressions)} />
       </div>
-      <Card title="Organic Traffic"><LineChart label="Organic traffic Januari" labels={trafficSeries.labels} series={[{ name: "Organic", color: "#c8101e", values: seo.series }]} /></Card>
+      <Card title="Organic Traffic"><LineChart label="Organic traffic Januari" labels={trafficSeries.labels} series={[{ name: "Organic", color: "#e2010f", values: seo.series }]} /></Card>
       <Card title="Artikel SEO" action={<Button icon="plus" onClick={() => navigate("/admin/marketing/artikel/baru")}>Buat Artikel</Button>} flush>
         <DataTable rows={articles} rowKey={(a) => a.id} columns={[
           { key: "t", header: "Artikel", render: (a) => <span className="adm-artcell"><span className="adm-thumb"><Icon name="image" size={18} /></span><span><strong>{a.title}</strong><small className="adm-sub">/blog/{a.slug}</small></span></span> },

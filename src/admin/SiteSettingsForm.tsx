@@ -60,7 +60,7 @@ export function SiteSettingsForm() {
     setState("saving");
     const payload: Record<string, string | null> = {};
     for (const k of Object.keys(v) as (keyof Row)[]) payload[k] = v[k].trim() === "" ? null : v[k].trim();
-    payload.brand_name = payload.brand_name ?? "Garasi Perkasa";
+    payload.brand_name = payload.brand_name ?? "Perkasa Rent";
     const { error } = await supabase!.from("site_settings").update({ ...payload, updated_at: new Date().toISOString() }).eq("id", true);
     setState("ready");
     toast(error ? "Gagal menyimpan: periksa isian (URL harus diawali https://, email valid)." : "Tersimpan. Website menampilkan perubahan pada muat ulang berikutnya.");

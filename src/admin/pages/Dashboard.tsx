@@ -7,7 +7,7 @@ import { bookings, customerById, vehicleById, fmtJt, fmtRp, fmtShort, TODAY, add
 
 const trend = { labels: ["Agu", "Sep", "Okt", "Nov", "Des", "Jan"], values: [38, 44, 41, 52, 67, 58] };
 const statusColors: Record<string, string> = {
-  "New Inquiry": "#5b8def", "Under Review": "#e8a317", Quoted: "#9a9ca0", "Waiting Payment": "#f0c15a", Confirmed: "#2e9e5b", Active: "#17191c", Completed: "#8bd0a5", Cancelled: "#cfd0d3", Overdue: "#c8101e",
+  "New Inquiry": "#5b8def", "Under Review": "#e8a317", Quoted: "#9a9ca0", "Waiting Payment": "#f0c15a", Confirmed: "#2e9e5b", Active: "#171717", Completed: "#8bd0a5", Cancelled: "#cfd0d3", Overdue: "#e2010f",
 };
 const notifIcon: Record<NotifKind, IconName> = { inquiry: "inbox", return: "car", overdue: "clock", maintenance: "wrench", automation: "zap" };
 
@@ -32,7 +32,7 @@ export function Dashboard() {
       </div>
 
       <div className="adm-grid adm-grid--main">
-        <Card title="Tren Booking"><BarChart label="Jumlah booking per bulan" labels={trend.labels} series={[{ name: "Booking", color: "#c8101e", values: trend.values }]} format={(n) => String(Math.round(n))} /></Card>
+        <Card title="Tren Booking"><BarChart label="Jumlah booking per bulan" labels={trend.labels} series={[{ name: "Booking", color: "#e2010f", values: trend.values }]} format={(n) => String(Math.round(n))} /></Card>
         <Card title="Status Booking"><Donut data={dist} center={String(bookings.length)} sub="Booking" /></Card>
       </div>
 
@@ -62,7 +62,7 @@ export function Dashboard() {
             <div><span>Biaya Operasional</span><strong>{fmtRp(exp)}</strong></div>
             <div><span>Laba Kotor</span><strong className="is-green">{fmtRp(rev - exp)}</strong></div>
           </div>
-          <BarChart label="Pendapatan dan biaya 6 bulan" labels={monthly.labels} format={(n) => `${Math.round(n / 1e6)} jt`} series={[{ name: "Pendapatan", color: "#c8101e", values: monthly.revenue }, { name: "Biaya", color: "#17191c", values: monthly.expense }]} />
+          <BarChart label="Pendapatan dan biaya 6 bulan" labels={monthly.labels} format={(n) => `${Math.round(n / 1e6)} jt`} series={[{ name: "Pendapatan", color: "#e2010f", values: monthly.revenue }, { name: "Biaya", color: "#171717", values: monthly.expense }]} />
         </Card>
         <Card title="Notifikasi & Aktivitas">
           <ul className="adm-notif">

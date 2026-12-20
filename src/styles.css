@@ -1,10 +1,11 @@
 :root {
-  --red: #c8101e; --red-dark: #a50d19; --red-tint: #fdf0f0;
-  --ink: #17191c; --muted: #686868; --line: #e5e5e7; --soft: #f5f5f6; --white: #fff;
+  --red: #e2010f; --red-dark: #b8000c; --red-tint: #fdeced;
+  --ink: #171717; --muted: #686868; --line: #e5e5e7; --soft: #f5f5f6; --white: #fff;
   --radius: 16px; --radius-lg: 28px;
   --shadow: 0 2px 10px rgba(23, 25, 28, 0.06);
   --header-h: 66px;
-  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Sora", "Inter", system-ui, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--header-h) + 8px); -webkit-text-size-adjust: 100%; }
@@ -14,7 +15,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid rgba(200, 16, 30, 0.45); outline-offset: 2px; }
+:focus-visible { outline: 3px solid rgba(226, 1, 15, 0.45); outline-offset: 2px; }
 .container { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 8px; top: -60px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
@@ -37,7 +38,8 @@ main:focus { outline: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand__badge { width: 38px; height: 38px; border-radius: 10px; background: var(--red); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; }
 .brand__name { font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; max-width: 9ch; }
-.brand__img { height: 40px; width: auto; }
+.brand__img { height: 44px; width: auto; }
+.brand--inverse .brand__img { mix-blend-mode: lighten; } /* logo latar hitam menyatu dengan #171717 tanpa kotak */
 .brand--inverse .brand__name { color: #fff; }
 
 /* Header */
@@ -56,7 +58,8 @@ main:focus { outline: none; }
 .hero__inner { position: relative; z-index: 1; padding-block: 44px 48px; min-height: calc(min(100vw, 1120px) * 0.4); }
 .hero__copy { max-width: 470px; }
 .eyebrow { display: flex; align-items: center; gap: 12px; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.eyebrow::after { content: ""; width: 30px; height: 3px; background: var(--red); }
+/* Pola panah miring dari panduan brand ("forward motion"), dipakai hemat sebagai aksen. */
+.eyebrow::after { content: ""; width: 34px; height: 14px; background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 10px); transform: skewX(-14deg); }
 .hero h1 { margin-top: 16px; font-size: clamp(2.1rem, 4.6vw, 3.1rem); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
 .hero__lead { margin-top: 16px; color: #3b3d40; font-size: 1.02rem; max-width: 400px; }
 .highlights { margin-top: 28px; display: flex; gap: 0; }
@@ -101,7 +104,7 @@ main:focus { outline: none; }
 .inquiry { padding-block: 24px 40px; }
 .inquiry__box { display: grid; grid-template-columns: 5fr 7fr; background: var(--red-tint); border-radius: var(--radius-lg); padding: 18px; gap: 18px; overflow: hidden; }
 .inquiry__intro { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px 8px 0 22px; }
-.inquiry__dash { display: block; width: 34px; height: 3px; background: var(--red); margin-bottom: 18px; }
+.inquiry__dash { display: block; width: 34px; height: 14px; background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 10px); transform: skewX(-14deg); margin-bottom: 18px; }
 .inquiry__intro h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; }
 .inquiry__intro p { margin-top: 14px; color: #3b3d40; }
 .inquiry__img { width: calc(100% + 26px); margin: 0 -8px -18px -40px; max-width: none; height: 200px; object-fit: cover; border-radius: 0 0 0 var(--radius-lg); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%), linear-gradient(to right, #000 78%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 40%), linear-gradient(to right, #000 78%, transparent); mask-composite: intersect; }
@@ -242,3 +245,8 @@ textarea { resize: vertical; min-height: 84px; }
 .info-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 .info-pop { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(280px, 100%); margin: 0; padding: 10px 12px; border-radius: 10px; background: #1b1c1e; color: #fff; font-size: .78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.2); visibility: hidden; opacity: 0; transition: opacity .15s; pointer-events: none; }
 .radio-wrap:hover .info-pop, .info-btn:focus-visible + .info-pop, .info-pop--on { visibility: visible; opacity: 1; }
+
+/* Tipografi merek: Sora untuk judul, harga, dan CTA; Inter untuk teks, UI, dan keterangan. */
+h1, h2, h3, .btn, .vcard__name, .vcard__price, .quote__total strong, .brand__name { font-family: var(--font-display); }
+h1 { font-weight: 800; }
+.hero h1 { letter-spacing: -.03em; }
