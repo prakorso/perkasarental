@@ -5,6 +5,7 @@ import { formatRupiah, normalizePhone } from "../lib/format";
 import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
+import { TimeField } from "./TimeField";
 
 type Service = "self_drive" | "with_driver";
 const DOCS = [["ktp", "KTP"], ["kk", "Kartu Keluarga (KK)"], ["sim", "SIM"]] as const;
@@ -83,6 +84,7 @@ export function RentalForm() {
         ) : (
           <form noValidate onSubmit={onSubmit} className="rform__form">
             <h1>Form Booking</h1>
+            {ref && !pre && <p className="rform__warn" role="status">Permintaan {ref} tidak ditemukan di browser ini (prototipe menyimpan data per browser). Buka link dari browser yang sama dengan dashboard, atau isi form ini dari awal.</p>}
             <p className="rform__lead">{pre ? `Permintaan ${ref}: data awalmu sudah terisi. Tambahkan alamat dan dokumen.` : "Lengkapi data di bawah ini. Dokumen dikirim lewat form ini, bukan lewat chat."}</p>
 
             <section className="rform__card">
@@ -99,7 +101,7 @@ export function RentalForm() {
                 <div className="field field--full"><label>Unit</label>
                   <div className="select"><select value={v.unit} onChange={(e) => set("unit", e.target.value)}><option value="">Pilih unit</option>{catalog.vehicles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select><Icon name="chevron" size={18} /></div>{err("unit")}</div>
                 <div className="field"><label>Tanggal mulai</label><input type="date" min={now.slice(0, 10)} value={v.startDate} onChange={(e) => setV((p) => ({ ...p, startDate: e.target.value, endDate: p.endDate && p.endDate <= e.target.value ? "" : p.endDate }))} />{err("startDate")}</div>
-                {v.startDate && <div className="field"><label>Jam mulai</label><input type="time" step={1800} value={v.startTime} onChange={(e) => set("startTime", e.target.value)} />{err("startTime")}</div>}
+                {v.startDate && <div className="field"><label>Jam mulai</label><TimeField value={v.startTime} onChange={(t) => set("startTime", t)} invalid={submitted && !!errors.startTime} />{err("startTime")}</div>}
                 <div className="field field--full"><label>Tanggal selesai</label><input type="date" min={v.startDate ? new Date(Date.parse(`${v.startDate}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : now.slice(0, 10)} value={v.endDate} onChange={(e) => set("endDate", e.target.value)} />{v.startTime && <small>Unit dikembalikan pukul {v.startTime}, sama dengan jam mulai.</small>}{err("endDate")}</div>
               </div>
               <fieldset className="service"><legend>Layanan</legend>

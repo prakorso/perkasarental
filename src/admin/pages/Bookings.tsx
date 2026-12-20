@@ -5,7 +5,7 @@ import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
-import { RentalDetailModal, StatusBadge, copyDetailLink, rentalTotal, unitName } from "../RentalForms";
+import { RentalDetailModal, StatusBadge, copyDetailLink, detailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
 import { flowDb } from "../../lib/api";
@@ -46,7 +46,11 @@ export function Bookings() {
           <>
             <Badge tone={r.source === "website" ? "blue" : "gray"}>{r.source === "website" ? "Form website" : r.source === "form" ? "Form detail langsung" : "Input admin"}</Badge>
             <small className="adm-sub">{r.docs ? "Dokumen sudah masuk" : "Menunggu dokumen"}</small>
-            {!r.docs && r.status !== "cancelled" && r.status !== "completed" && <Button variant="outline" onClick={async (e) => { e.stopPropagation(); toast(await copyDetailLink(r, c?.name ?? "")); }}>Salin link form</Button>}
+            {!r.docs && r.status !== "cancelled" && r.status !== "completed" && (
+              <span style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                <Button variant="outline" onClick={async (e) => { e.stopPropagation(); toast(await copyDetailLink(r, c?.name ?? "", "link")); }}>Salin link</Button>
+                <Button variant="ghost" onClick={(e) => { e.stopPropagation(); window.open(detailLink(r), "_blank"); }}>Buka</Button>
+              </span>)}
           </>),
         badge: r.docs && r.status === "new_inquiry" ? "Dokumen masuk, perlu review" : undefined, open: () => setOpenRental(r.id),
       };

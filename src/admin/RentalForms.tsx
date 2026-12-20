@@ -13,8 +13,10 @@ export const unitName = (id: string) => vehicles.find((v) => v.id === id)?.name 
 export const rentalTotal = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
 
 /** Salin pesan WA berisi link form detail (terisi otomatis dari permintaan). Mengembalikan teks notifikasi. */
-export async function copyDetailLink(r: Rental, name: string): Promise<string> {
-  const u = `${location.origin}/form-sewa?ref=${r.code}`;
+export const detailLink = (r: Rental): string => `${location.origin}/form-sewa?ref=${r.code}`;
+export async function copyDetailLink(r: Rental, name: string, mode: "link" | "pesan" = "pesan"): Promise<string> {
+  const u = detailLink(r);
+  if (mode === "link") { try { await navigator.clipboard.writeText(u); return "Link form disalin (hanya link)."; } catch { return u; } }
   const m = `Halo Kak ${name}, terima kasih sudah menghubungi Perkasa Rent. Silakan lengkapi form booking berikut (alamat antar dan upload KTP, KK, SIM): ${u}`;
   try { await navigator.clipboard.writeText(m); return "Pesan WA dengan link form detail disalin."; } catch { return u; }
 }
@@ -73,7 +75,11 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
         })}
       </div>
       {!r.docs && r.status !== "cancelled" && r.status !== "completed" && (
-        <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? ""))}>Salin pesan WA + link form detail</Button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "link"))}>Salin link</Button>
+          <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "pesan"))}>Salin pesan WA</Button>
+          <Button variant="outline" onClick={() => window.open(detailLink(r), "_blank")}>Buka form</Button>
+        </div>
       )}
       <ul className="adm-timeline">{[...r.events].reverse().map((e, i) => <li key={i}><time>{fmtDT(e.at)}</time>{e.text}</li>)}</ul>
     </Modal>

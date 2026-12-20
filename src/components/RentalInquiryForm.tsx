@@ -3,6 +3,7 @@ import { catalog } from "../lib/catalog";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
 import { estimate } from "../lib/pricing";
+import { TimeField } from "./TimeField";
 
 const nextDay = (iso: string): string => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 import { formatRupiah } from "../lib/format";
@@ -141,7 +142,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   {values.startDate && (
                     <div className="field">
                       <label htmlFor={`${uid}-startTime`}>Jam Mulai <span className="req" aria-hidden="true">*</span></label>
-                      <input {...field("startTime")} type="time" step={1800} required value={values.startTime} onChange={(e) => set("startTime", e.target.value)} />
+                      <TimeField id={`${uid}-startTime`} invalid={!!show("startTime")} value={values.startTime} onChange={(t) => set("startTime", t)} />
                       {err("startTime")}
                     </div>
                   )}
