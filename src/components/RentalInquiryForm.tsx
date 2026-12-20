@@ -3,7 +3,6 @@ import { catalog } from "../lib/catalog";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
 import { estimate } from "../lib/pricing";
-import { TIME_SLOTS } from "../lib/rental";
 
 const nextDay = (iso: string): string => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 import { formatRupiah } from "../lib/format";
@@ -142,13 +141,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   {values.startDate && (
                     <div className="field">
                       <label htmlFor={`${uid}-startTime`}>Jam Mulai <span className="req" aria-hidden="true">*</span></label>
-                      <div className="select">
-                        <select {...field("startTime")} required value={values.startTime} onChange={(e) => set("startTime", e.target.value)}>
-                          <option value="">Pilih jam</option>
-                          {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select>
-                        <Icon name="chevron" size={18} />
-                      </div>
+                      <input {...field("startTime")} type="time" step={1800} required value={values.startTime} onChange={(e) => set("startTime", e.target.value)} />
                       {err("startTime")}
                     </div>
                   )}

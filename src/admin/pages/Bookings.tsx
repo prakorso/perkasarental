@@ -8,7 +8,7 @@ import { LiveInquiries } from "../LiveInquiries";
 import { RentalDetailModal, StatusBadge, copyDetailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
-import { backendConfigured } from "../supabase";
+import { flowDb } from "../../lib/api";
 
 type Row = {
   key: string; code: string; name: string; wa: string; unit: string; unitSub?: string; start: string; end: string; schedule: string;
@@ -71,7 +71,7 @@ export function Bookings() {
     <>
       <PageHeader title="Inquiry & Booking" subtitle="Dari permintaan masuk sampai sewa selesai, dalam satu daftar."
         actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button><Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button></>} />
-      {backendConfigured && view === "inquiry" && <LiveInquiries />}
+      {flowDb && view === "inquiry" && <LiveInquiries />}
       <Card flush>
         <div className="adm-pad">
           <Tabs label="Tahap" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[

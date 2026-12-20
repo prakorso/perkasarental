@@ -114,7 +114,7 @@ main:focus { outline: none; }
 .field label, .service legend { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 6px; padding: 0; }
 .req { color: var(--red); }
 .opt { font-weight: 400; color: var(--muted); }
-input[type="text"], input[type="tel"], input[type="date"], select, textarea {
+input[type="text"], input[type="tel"], input[type="date"], input[type="time"], select, textarea {
   width: 100%; min-height: 46px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: .9rem; }
 input::placeholder, textarea::placeholder { color: #8c8e92; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,30,.15); }

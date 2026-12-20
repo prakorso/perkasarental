@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { catalog } from "../lib/catalog";
-import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral, TIME_SLOTS } from "../lib/rental";
+import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral } from "../lib/rental";
 import { formatRupiah, normalizePhone } from "../lib/format";
 import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
 import { BrandMark } from "./BrandMark";
@@ -99,7 +99,7 @@ export function RentalForm() {
                 <div className="field field--full"><label>Unit</label>
                   <div className="select"><select value={v.unit} onChange={(e) => set("unit", e.target.value)}><option value="">Pilih unit</option>{catalog.vehicles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select><Icon name="chevron" size={18} /></div>{err("unit")}</div>
                 <div className="field"><label>Tanggal mulai</label><input type="date" min={now.slice(0, 10)} value={v.startDate} onChange={(e) => setV((p) => ({ ...p, startDate: e.target.value, endDate: p.endDate && p.endDate <= e.target.value ? "" : p.endDate }))} />{err("startDate")}</div>
-                {v.startDate && <div className="field"><label>Jam mulai</label><div className="select"><select value={v.startTime} onChange={(e) => set("startTime", e.target.value)}><option value="">Pilih jam</option>{TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}</select><Icon name="chevron" size={18} /></div>{err("startTime")}</div>}
+                {v.startDate && <div className="field"><label>Jam mulai</label><input type="time" step={1800} value={v.startTime} onChange={(e) => set("startTime", e.target.value)} />{err("startTime")}</div>}
                 <div className="field field--full"><label>Tanggal selesai</label><input type="date" min={v.startDate ? new Date(Date.parse(`${v.startDate}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : now.slice(0, 10)} value={v.endDate} onChange={(e) => set("endDate", e.target.value)} />{v.startTime && <small>Unit dikembalikan pukul {v.startTime}, sama dengan jam mulai.</small>}{err("endDate")}</div>
               </div>
               <fieldset className="service"><legend>Layanan</legend>
