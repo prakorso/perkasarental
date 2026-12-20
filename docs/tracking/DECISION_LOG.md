@@ -136,3 +136,8 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 
 ## DL-82 — Halaman "Serah Terima" (data contoh) dihapus
 - Menu, rute, dan halaman `Handover` dihapus: serah-terima dilakukan di detail booking (Inquiry & Booking) lewat verifikasi, jaminan, tanda tangan, dan Submit. Tautan notifikasi contoh dialihkan ke Inquiry & Booking.
+
+## DL-83 — Kunci Netlify dibuka untuk publish sebelum Fase 8
+- Kunci `ignore` dihapus atas permintaan Owner. Syarat: `VITE_RENTAL_FLOW=db` dipasang di Netlify, sehingga form homepage menyimpan inquiry ke Supabase (jalur lama), bukan ke browser pengunjung.
+- Auto publishing Netlify tetap berhenti: deploy dibangun lalu dicek di URL preview sebelum "Publish deploy".
+- Alur v2 (dokumen, jaminan, tanda tangan, antrian WA) dan `/form-sewa` belum tersambung ke database sampai Fase 8.
