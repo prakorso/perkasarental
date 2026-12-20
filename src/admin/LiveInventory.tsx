@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { PageHeader } from "./Shell";
-import { Badge, Button, Card, DataTable, Field, Modal, Search, Toolbar, useToast } from "./ui";
+import { Badge, Button, Card, Check, DataTable, Field, Modal, Search, Toolbar, useToast } from "./ui";
 import { ImageField } from "./ImageField";
 import { fmtRp } from "./mock";
 import { PartnersModal, type Partner } from "./Partners";
@@ -115,8 +115,8 @@ export function LiveInventory() {
             <Field label="Kepemilikan"><select value={f.ownership} onChange={(e) => set("ownership", e.target.value as Form["ownership"])}><option value="own">Milik sendiri</option><option value="partner">Rekanan (rent-to-rent)</option></select></Field>
             {f.ownership === "partner" && (
               <>
-                <Field label="Rekanan (pemilik unit)" hint="Belum ada? Klik tombol Rekanan di atas daftar."><select value={f.partnerId} onChange={(e) => set("partnerId", e.target.value)}><option value="">— Pilih rekanan —</option>{partners.filter((p) => p.is_active || p.id === f.partnerId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-                <Field label="Biaya ke pemilik / hari (Rp)" hint="Setoran ke pemilik unit sesuai kesepakatan. Tidak tampil di website."><input type="number" min={0} value={f.partnerCost} onChange={(e) => set("partnerCost", e.target.value)} /></Field>
+                <Field label="Rekanan (pemilik unit)" hint="Belum ada? Tambah lewat tombol Rekanan."><select value={f.partnerId} onChange={(e) => set("partnerId", e.target.value)}><option value="">— Pilih rekanan —</option>{partners.filter((p) => p.is_active || p.id === f.partnerId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+                <Field label="Biaya ke pemilik / hari (Rp)" hint="Setoran ke pemilik sesuai kesepakatan. Tidak tampil di website."><input type="number" min={0} value={f.partnerCost} onChange={(e) => set("partnerCost", e.target.value)} /></Field>
                 {f.partnerCost !== "" && f.price !== "" && (() => { const m = Number(f.price) - Number(f.partnerCost); return <p className={`adm-margin ${m > 0 ? "is-good" : "is-bad"}`} style={{ gridColumn: "1 / -1" }}>{m > 0 ? `Komisi Anda: ${fmtRp(m)} per hari` : `Margin ${fmtRp(m)} per hari — harga sewa tidak menutup biaya ke pemilik!`}</p>; })()}
               </>
             )}
@@ -125,7 +125,7 @@ export function LiveInventory() {
             <Field label="Status"><select value={f.status} onChange={(e) => set("status", e.target.value as Status)}><option value="available">Tersedia</option><option value="maintenance">Perawatan</option><option value="inactive">Nonaktif</option></select></Field>
             <Field label="Urutan tampil" hint="Angka kecil tampil lebih dulu."><input type="number" value={f.order} onChange={(e) => set("order", e.target.value)} /></Field>
             <ImageField label="Foto unit" hint="Foto asli unit, PNG/JPG/WebP maks 2 MB. Rasio ±2,2:1 (mis. 1000×460) paling pas." value={f.image} kind="vehicle" onChange={(u) => set("image", u)} />
-            <Field label="Tampil di website" full><label className="adm-check"><input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} /> Tayangkan unit ini di katalog website</label></Field>
+            <Check full label="Tampil di website" checked={f.published} onChange={(v) => set("published", v)} />
           </div>
         </Modal>
       )}

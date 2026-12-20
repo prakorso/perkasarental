@@ -107,8 +107,16 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
   );
 }
 
+/** Ikon "i" kecil; penjelasan muncul saat kursor/fokus di atasnya. */
+export function Info({ text }: { text: string }) {
+  return <i className="adm-info" tabIndex={0} role="note" aria-label={text} data-tip={text}>i</i>;
+}
 export function Field({ label, children, hint, full }: { label: string; children: ReactNode; hint?: string; full?: boolean }) {
-  return <label className={`adm-field${full ? " adm-field--full" : ""}`}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
+  return <label className={`adm-field${full ? " adm-field--full" : ""}`}><span>{label}{hint && <Info text={hint} />}</span>{children}</label>;
+}
+/** Kotak centang ringkas dengan label satu baris. */
+export function Check({ label, checked, onChange, hint, full }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string; full?: boolean }) {
+  return <label className="adm-check" style={full ? { gridColumn: "1 / -1" } : undefined}><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />{label}{hint && <Info text={hint} />}</label>;
 }
 
 export function Toolbar({ children }: { children: ReactNode }) { return <div className="adm-toolbar">{children}</div>; }

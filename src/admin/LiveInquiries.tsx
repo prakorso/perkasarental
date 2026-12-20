@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { Badge, Button, Card, DataTable, Field, Modal, useToast, type Tone } from "./ui";
+import { Badge, Button, Card, Check, DataTable, Field, Modal, useToast, type Tone } from "./ui";
 import { fmtDate, fmtRp } from "./mock";
 
 interface Row {
@@ -125,10 +125,10 @@ function DealModal({ row, unit, onClose, onSave }: { row: Row; unit?: Unit; onCl
         <Field label="Harga deal ke pelanggan (Rp)" full hint={unit ? `Saran: ${fmtRp(unit.price_per_day * days)} (${days} hari × ${fmtRp(unit.price_per_day)})` : undefined}><input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
         {partner && (
           <>
-            <Field label="Biaya ke pemilik unit (Rp)" full hint={suggestCost != null ? `Kosongkan agar otomatis: ${fmtRp(suggestCost)} (kesepakatan unit × hari). Isi manual bila deal ini berbeda.` : undefined}><input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} placeholder={suggestCost?.toString()} /></Field>
+            <Field label="Biaya ke pemilik unit (Rp)" full hint={suggestCost != null ? `Kosong = otomatis ${fmtRp(suggestCost)} (biaya unit × hari). Isi bila deal ini berbeda.` : undefined}><input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} placeholder={suggestCost?.toString()} /></Field>
             {margin != null && <p className={`adm-margin ${margin > 0 ? "is-good" : "is-bad"}`} style={{ gridColumn: "1 / -1" }}>{margin > 0 ? `Komisi Anda: ${fmtRp(margin)}` : `Margin ${fmtRp(margin)} — harga deal tidak menutup biaya ke pemilik!`}</p>}
-            <label className="adm-check" style={{ gridColumn: "1 / -1" }}><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> Sudah dikonfirmasi pemilik unit (wajib sebelum Confirm)</label>
-            <label className="adm-check" style={{ gridColumn: "1 / -1" }}><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} /> Setoran ke pemilik sudah dibayar</label>
+            <Check full label="Sudah dikonfirmasi pemilik unit" hint="Wajib sebelum status Confirmed." checked={confirmed} onChange={setConfirmed} />
+            <Check full label="Setoran ke pemilik sudah dibayar" checked={paid} onChange={setPaid} />
           </>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { Badge, Button, Field, Modal, useToast } from "./ui";
+import { Badge, Button, Check, Field, Modal, useToast } from "./ui";
 
 export interface Partner { id: string; name: string; whatsapp: string | null; notes: string | null; is_active: boolean }
 
@@ -37,7 +37,7 @@ export function PartnersModal({ onClose, onChanged }: { onClose: () => void; onC
         <div className="adm-formgrid">
           <Field label="Nama pemilik / rekanan" full><input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} maxLength={100} /></Field>
           <Field label="WhatsApp"><input value={edit.whatsapp} onChange={(e) => setEdit({ ...edit, whatsapp: e.target.value })} inputMode="tel" /></Field>
-          <Field label="Aktif"><label className="adm-check"><input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} /> Rekanan aktif</label></Field>
+          <Check label="Rekanan aktif" checked={edit.active} onChange={(v) => setEdit({ ...edit, active: v })} />
           <Field label="Catatan" full hint="Kesepakatan umum, jam hubung, dll. Jangan isi nomor rekening atau data pribadi sensitif."><textarea rows={3} value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} maxLength={1000} /></Field>
           <div style={{ gridColumn: "1 / -1", display: "flex", gap: 8 }}><Button onClick={save}>Simpan</Button><Button variant="outline" onClick={() => setEdit(null)}>Batal</Button></div>
         </div>

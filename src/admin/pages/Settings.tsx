@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PageHeader } from "../Shell";
-import { Badge, Button, Card, DataTable, Field, useToast, DEMO } from "../ui";
+import { Badge, Button, Card, DataTable, Field, Info, useToast, DEMO } from "../ui";
 import { brand } from "../../config/brand";
 import { backendConfigured } from "../supabase";
 import { SiteSettingsForm } from "../SiteSettingsForm";
@@ -60,7 +60,7 @@ export function GeneralSettings() {
             <Field label="Email"><input type="email" defaultValue={brand.brandEmail} /></Field>
             <Field label="Lokasi" full><input defaultValue={brand.brandLocation} /></Field>
           </div>
-          <p className="adm-note">Saat ini nilai brand dibaca dari <code>src/config/brand.ts</code>; mengubahnya di sini belum berpengaruh pada website.</p>
+          <Info text="Saat ini nilai brand dibaca dari src/config/brand.ts; mengubahnya di sini belum berpengaruh pada website." />
         </Card>
         )}
         <Card title="Preferensi">
