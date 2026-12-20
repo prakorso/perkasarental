@@ -145,3 +145,11 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 ## DL-84 — Reset kata sandi Owner
 - Tautan reset dari Supabase membawa pengguna ke "Site URL" di Supabase (default localhost:3000). Site URL & Redirect URLs harus diisi URL situs asli.
 - Login admin kini punya "Lupa kata sandi?" (kirim tautan ke email) dan layar "Atur kata sandi baru" (min 10 karakter) saat tautan dibuka. Kata sandi tidak pernah lewat Claude.
+
+## DL-85 — Fase 8a: kolom & status alur v2 di database (DITERAPKAN)
+- Migrasi `20261221000001..3`: status `docs_review`, `ready_for_handover`, `returned`; kolom alur v2 di `bookings` (start_at/end_at, tarif, alamat, jarak, ongkos, dokumen, review, tanda tangan, jaminan, pengembalian, notif, dll.); kode pelanggan `CUS-0001`; **token form acak (`form_token`, 122 bit)** menggantikan kode booking di link form.
+- Kode booking di database tetap `BK-XXXXXX` (acak). Prefix `RN-` hanya milik prototipe lokal.
+- Tanggal lama diturunkan otomatis dari start_at/end_at (WIB) agar blok ketersediaan tetap bekerja; status ready_for_handover/docs_review ikut menahan unit. Biaya mitra dihitung per blok 24 jam.
+- `submit_inquiry` mengisi start_at/end_at dan tarif dari katalog di server.
+- Diuji (di-rollback): inquiry → start_at/end_at benar, tarif 450000/300000, token 32 hex, CUS-0001, blok unit ada saat docs_review dan lepas saat returned. Data uji lama (BK-3418EC) dihapus atas persetujuan Owner.
+- Advisor keamanan: peringatan RPC publik bersifat disengaja; "Leaked password protection" belum aktif (setelan dashboard Supabase, disarankan diaktifkan).
