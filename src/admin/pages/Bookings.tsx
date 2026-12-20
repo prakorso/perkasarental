@@ -5,7 +5,7 @@ import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
-import { RentalDetailModal, StatusBadge, copyDetailLink, fmtDT, rentalTotal, unitName } from "../RentalForms";
+import { RentalDetailModal, StatusBadge, copyDetailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
 import { backendConfigured } from "../supabase";
