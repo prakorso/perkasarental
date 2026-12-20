@@ -250,3 +250,8 @@ textarea { resize: vertical; min-height: 84px; }
 h1, h2, h3, .btn, .vcard__name, .vcard__price, .quote__total strong, .brand__name { font-family: var(--font-display); }
 h1 { font-weight: 800; }
 .hero h1 { letter-spacing: -.03em; }
+
+/* Katalog dari database */
+.vcard__noimg { display: grid; place-items: center; gap: 6px; align-content: center; width: 100%; aspect-ratio: 356 / 164; color: #8a8c90; font-size: .8rem; background: #efeff0; border-radius: 12px; }
+.catalog__empty { padding: 28px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); color: #3b3d40; text-align: center; }
+.vcard__img img.vcard__photo { -webkit-mask-image: none; mask-image: none; aspect-ratio: 356 / 164; object-fit: cover; border-radius: 12px; }

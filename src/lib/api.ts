@@ -9,6 +9,8 @@ export class InquiryError extends Error {
   constructor(public code: InquiryErrorCode, message: string) { super(message); }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const utm = (): Record<string, string> => {
   const p = new URLSearchParams(location.search); const o: Record<string, string> = {};
   for (const k of ["utm_source", "utm_medium", "utm_campaign"]) { const v = p.get(k); if (v) o[k] = v.slice(0, 80); }
@@ -17,7 +19,7 @@ const utm = (): Record<string, string> => {
 };
 
 /** Mengirim inquiry ke Supabase (RPC submit_inquiry). Tanpa env → mode demo (tidak ada data terkirim). */
-export async function submitInquiry(v: InquiryValues, vehicleLabel: string, honeypot: string): Promise<{ code: string; demo: boolean }> {
+export async function submitInquiry(v: InquiryValues, vehicleLabel: string, honeypot: string, vehicleId = ""): Promise<{ code: string; demo: boolean }> {
   if (!backendConfigured) { await new Promise((r) => setTimeout(r, 1200)); return { code: "DEMO", demo: true }; }
   let res: Response;
   try {
@@ -27,6 +29,7 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
       body: JSON.stringify({
         p_name: v.name, p_whatsapp: v.phone, p_vehicle: vehicleLabel, p_start: v.startDate, p_end: v.endDate,
         p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_website: honeypot, p_source: utm(),
+        ...(UUID.test(vehicleId) ? { p_vehicle_id: vehicleId } : {}),
       }),
     });
   } catch { throw new InquiryError("network", "Koneksi bermasalah. Coba lagi."); }
