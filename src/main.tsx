@@ -12,6 +12,8 @@ import { loadSiteSettings } from "./lib/siteSettings";
 import { loadCatalog } from "./lib/catalog";
 
 const isAdmin = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+const isForm = location.pathname === "/form-sewa" || location.pathname.startsWith("/form-sewa/");
+const RentalForm = lazy(() => import("./components/RentalForm").then((m) => ({ default: m.RentalForm })));
 // Admin dimuat terpisah (code-splitting) agar tidak membebani website pelanggan.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -20,6 +22,6 @@ if (!isAdmin) await Promise.all([loadSiteSettings(), loadCatalog()]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {isAdmin ? <Suspense fallback={null}><AdminApp /></Suspense> : <App />}
+    {isAdmin ? <Suspense fallback={null}><AdminApp /></Suspense> : isForm ? <Suspense fallback={null}><RentalForm /></Suspense> : <App />}
   </StrictMode>,
 );

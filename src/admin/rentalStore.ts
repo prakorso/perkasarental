@@ -13,7 +13,8 @@ export interface Rental {
   startAt: string; endAt: string; dailyRate: number; driverRate: number;
   address: string; distanceKm: number | null; deliveryFee: number | null; deliveryLocked: boolean;
   docsApproved: boolean; collateralRecorded: boolean;
-  status: RentalStatus; source: "wa" | "website"; notes: string; createdAt: string;
+  status: RentalStatus; source: "wa" | "website" | "form"; notes: string; createdAt: string;
+  requestedVehicle?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
 interface State { customers: RCustomer[]; rentals: Rental[] }
@@ -54,6 +55,28 @@ export function createRental(i: NewRental): { ok: true; rental: Rental; customer
   };
   commit({ customers: isNew ? [...state.customers, customer] : state.customers, rentals: [rental, ...state.rentals] });
   return { ok: true, rental, customer, isNew };
+}
+
+export interface FormSubmission {
+  name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startAt: string; endAt: string;
+  dailyRate: number; driverRate: number; address: string; mapLink: string; notes: string; docs: { ktp: string; kk: string; sim: string };
+}
+/** Dipanggil form customer. Di Fase 8 diganti RPC Supabase dengan tanda tangan yang sama. */
+export function submitRentalForm(i: FormSubmission): { ok: true; rentalCode: string; customerCode: string; isNew: boolean } | { ok: false; reason: string } {
+  const wa = normalizePhone(i.whatsapp);
+  if (!wa) return { ok: false, reason: "Nomor WhatsApp tidak valid." };
+  if (billedDays(i.startAt, i.endAt) < 1) return { ok: false, reason: "Jam selesai harus setelah jam mulai." };
+  let customer = findCustomerByPhone(i.whatsapp); const isNew = !customer;
+  if (!customer) customer = { id: crypto.randomUUID(), code: nextCode("CUS", state.customers.map((c) => c.code)), name: i.name.trim(), whatsapp: wa, createdAt: nowLocal() };
+  const rental: Rental = {
+    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: "", service: i.service,
+    startAt: i.startAt, endAt: i.endAt, dailyRate: i.dailyRate, driverRate: i.driverRate, address: i.address.trim(), distanceKm: null,
+    deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "form",
+    notes: i.notes.trim(), createdAt: nowLocal(), requestedVehicle: i.requestedVehicle, mapLink: i.mapLink.trim() || undefined, docs: i.docs, termsAcceptedAt: nowLocal(),
+    events: [{ at: nowLocal(), text: "Customer mengisi form booking (dokumen KTP, KK, SIM terlampir)." }],
+  };
+  commit({ customers: isNew ? [...state.customers, customer] : state.customers, rentals: [rental, ...state.rentals] });
+  return { ok: true, rentalCode: rental.code, customerCode: customer.code, isNew };
 }
 
 export function patchRental(id: string, patch: Partial<Rental>, event?: string) {

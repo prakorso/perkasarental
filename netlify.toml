@@ -25,3 +25,8 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/form-sewa/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

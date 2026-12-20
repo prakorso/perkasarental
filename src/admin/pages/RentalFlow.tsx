@@ -6,6 +6,8 @@ import { fmtRp } from "../mock";
 import { createRental, findCustomerByPhone, patchRental, resetRentalDemo, transition, useRentalState, type Rental } from "../rentalStore";
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, isLocalDateTime, lateFee, needsCollateral, fromMs, type RentalStatus } from "../../lib/rental";
 import { Icon } from "../../components/Icon";
+import { vehicles as catalogDemo } from "../../data/vehicles";
+import { backendConfigured } from "../supabase";
 
 const TONE: Partial<Record<RentalStatus, Tone>> = { new_inquiry: "blue", under_review: "amber", quoted: "gray", waiting_payment: "amber", confirmed: "green", docs_review: "amber", ready_for_handover: "blue", active: "green", overdue: "red", returned: "gray", completed: "gray", cancelled: "gray" };
 const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
@@ -16,23 +18,26 @@ const total = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.
 export function RentalFlow() {
   const { rentals, customers } = useRentalState();
   const [create, setCreate] = useState(false);
+  const [link, setLink] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const cust = (id: string) => customers.find((c) => c.id === id);
   const open = rentals.find((r) => r.id === openId);
   return (
     <>
-      <PageHeader title="Booking WhatsApp" subtitle="Prototipe alur v2: booking dari chat WA hingga selesai. Data tersimpan di browser ini saja."
-        actions={<><Button variant="ghost" onClick={() => { if (window.confirm("Hapus semua data prototipe di browser ini?")) resetRentalDemo(); }}>Kosongkan</Button><Button icon="plus" onClick={() => setCreate(true)}>Buat dari chat WA</Button></>} />
+      <PageHeader title="Booking WhatsApp" subtitle="Prototipe alur v2. Customer mengisi form sendiri; data tersimpan di browser ini saja."
+        actions={<><Button variant="ghost" onClick={() => { if (window.confirm("Hapus semua data prototipe di browser ini?")) resetRentalDemo(); }}>Kosongkan</Button><Button variant="outline" onClick={() => setCreate(true)}>Input manual</Button><Button icon="plus" onClick={() => setLink(true)}>Buat link form</Button></>} />
       <Card flush>
-        <DataTable rows={rentals} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} empty="Belum ada booking. Klik “Buat dari chat WA”." columns={[
+        <DataTable rows={rentals} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} empty="Belum ada booking. Klik “Buat link form”, kirim ke customer, atau buka pratinjau form." columns={[
           { key: "c", header: "Kode", render: (r) => <strong>{r.code}</strong> },
           { key: "n", header: "Customer", render: (r) => <><strong>{cust(r.customerId)?.name}</strong><small className="adm-sub">{cust(r.customerId)?.code} · {cust(r.customerId)?.whatsapp}</small></> },
-          { key: "u", header: "Unit", render: (r) => unitName(r.vehicleId) },
+          { key: "u", header: "Unit", render: (r) => <>{unitName(r.vehicleId)}{r.requestedVehicle && <small className="adm-sub">Diminta: {r.requestedVehicle}</small>}</> },
+          { key: "src", header: "Sumber", render: (r) => (r.source === "form" ? <Badge tone="blue">Form customer</Badge> : "Input admin") },
           { key: "j", header: "Jadwal", render: (r) => <>{fmtDT(r.startAt)}<small className="adm-sub">s/d {fmtDT(r.endAt)} · {billedDays(r.startAt, r.endAt)} hari</small></> },
           { key: "t", header: "Estimasi", align: "right", render: (r) => fmtRp(total(r) + (r.deliveryFee ?? 0)) },
           { key: "s", header: "Status", render: (r) => <StatusBadge s={r.status} /> },
         ]} />
       </Card>
+      {link && <LinkModal onClose={() => setLink(false)} />}
       {create && <CreateModal onClose={() => setCreate(false)} onCreated={(id) => { setCreate(false); setOpenId(id); }} />}
       {open && <DetailModal r={open} onClose={() => setOpenId(null)} />}
     </>
@@ -58,7 +63,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
     toast(res.isNew ? `Customer baru: ${res.customer.code}` : `Customer lama: ${res.customer.code}`); onCreated(res.rental.id);
   }
   return (
-    <Modal title="Booking dari chat WhatsApp" onClose={onClose} footer={<><span style={{ flex: 1 }} /><Button variant="outline" onClick={onClose}>Batal</Button><Button onClick={save}>Simpan</Button></>}>
+    <Modal title="Input manual (darurat)" onClose={onClose} footer={<><span style={{ flex: 1 }} /><Button variant="outline" onClick={onClose}>Batal</Button><Button onClick={save}>Simpan</Button></>}>
       <div className="adm-formgrid">
         <Field label="Nama customer"><input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={100} /></Field>
         <Field label="WhatsApp" hint="Nomor yang sama dikenali sebagai customer lama (kode tetap)."><input value={f.wa} onChange={(e) => set("wa", e.target.value)} inputMode="tel" /></Field>
@@ -107,6 +112,13 @@ function DetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
       </ol>
       <p className="adm-note"><StatusBadge s={r.status} /> {c?.code} · {c?.whatsapp} · {unitName(r.vehicleId)} · {fmtDT(r.startAt)} s/d {fmtDT(r.endAt)} ({billedDays(r.startAt, r.endAt)} hari) · {fmtRp(total(r) + (r.deliveryFee ?? 0))}</p>
 
+      {(r.docs || r.address) && (
+        <div className="adm-note" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+          {r.address && <span>Alamat antar: {r.address}{r.mapLink && <> · <a className="adm-link" href={r.mapLink} target="_blank" rel="noreferrer">Buka peta</a></>}</span>}
+          {r.docs && <span>Dokumen dari form: KTP ({r.docs.ktp}), KK ({r.docs.kk}), SIM ({r.docs.sim})</span>}
+          {r.termsAcceptedAt && <span>Persetujuan S&amp;K dan data pribadi: {fmtDT(r.termsAcceptedAt)}</span>}
+        </div>
+      )}
       <div className="adm-formgrid">
         <Field label="Unit"><select value={r.vehicleId} disabled={BLOCKING.includes(r.status)} onChange={(e) => patchRental(r.id, { vehicleId: e.target.value }, "Unit diubah.")}><option value="">— Pilih unit —</option>{vehicles.filter((x) => x.status !== "Inactive").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
         {r.address && (
@@ -128,6 +140,31 @@ function DetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
         })}
       </div>
       <ul className="adm-timeline">{[...r.events].reverse().map((e, i) => <li key={i}><time>{fmtDT(e.at)}</time>{e.text}</li>)}</ul>
+    </Modal>
+  );
+}
+
+function LinkModal({ onClose }: { onClose: () => void }) {
+  const toast = useToast();
+  const [unit, setUnit] = useState(""); const [start, setStart] = useState(""); const [end, setEnd] = useState("");
+  const base = `${location.origin}/form-sewa`;
+  const qs = new URLSearchParams(); if (unit) qs.set("unit", unit); if (start) qs.set("mulai", start); if (end) qs.set("selesai", end);
+  const url = qs.toString() ? `${base}?${qs}` : base;
+  const msg = `Halo Kak, terima kasih sudah menghubungi Perkasa Rent. Silakan isi form booking berikut ya, termasuk upload KTP, KK, dan SIM: ${url}`;
+  const copy = async (t: string) => { try { await navigator.clipboard.writeText(t); toast("Disalin."); } catch { toast("Gagal menyalin. Salin manual."); } };
+  return (
+    <Modal title="Link form untuk customer" onClose={onClose} footer={<><span style={{ flex: 1 }} /><Button variant="outline" onClick={onClose}>Tutup</Button></>}>
+      <div className="adm-formgrid">
+        {!backendConfigured && <Field label="Unit (opsional)" hint="Isi bila customer sudah memilih unit di chat."><select value={unit} onChange={(e) => setUnit(e.target.value)}><option value="">— Customer memilih sendiri —</option>{catalogDemo.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>}
+        <Field label="Mulai (opsional)"><input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
+        <Field label="Selesai (opsional)"><input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
+        <Field label="Link" full hint="Prototipe: link biasa. Versi final memakai link unik sekali pakai yang kedaluwarsa."><input readOnly value={url} onFocus={(e) => e.currentTarget.select()} /></Field>
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Button onClick={() => copy(msg)}>Salin pesan WA</Button>
+        <Button variant="outline" onClick={() => copy(url)}>Salin link</Button>
+        <Button variant="outline" onClick={() => window.open(url, "_blank")}>Buka pratinjau form</Button>
+      </div>
     </Modal>
   );
 }

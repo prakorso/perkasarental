@@ -256,3 +256,26 @@ h1 { font-weight: 800; }
 .catalog__empty { padding: 28px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); color: #3b3d40; text-align: center; }
 .vcard__img img.vcard__photo { -webkit-mask-image: none; mask-image: none; aspect-ratio: 356 / 164; object-fit: cover; border-radius: 12px; }
 .avail-warn { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fff4e5; border: 1px solid #f3c98b; color: #6b4200; font-size: .85rem; }
+
+/* Form booking customer */
+.rform { min-height: 100vh; background: var(--red-tint, #fdf1f1); }
+.rform__head { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 0; }
+.rform__main { max-width: 720px; padding-block: 28px 56px; }
+.rform__form h1 { font-size: 1.7rem; }
+.rform__lead { margin: 6px 0 18px; color: #3b3d40; }
+.rform__card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.rform__card h2 { font-size: 1.05rem; margin-bottom: 12px; }
+.rform__hint { font-size: .82rem; color: #55575b; margin: 8px 0 12px; }
+.rform__docs { display: grid; gap: 12px; }
+.rform__docs input[type=file] { width: 100%; font-size: .85rem; }
+.rform__sum { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.rform__sum li { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.rform__agree { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; margin-top: 6px; }
+.rform__agree input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.rform__submit { width: 100%; margin-top: 16px; }
+.rform__demo { font-size: .8rem; color: #6b6b72; }
+.rform .field textarea { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 560px) { .rform .form-grid { grid-template-columns: 1fr; } }
+.rform input[type="datetime-local"], .rform input[type="url"], .rform input:not([type]) { width: 100%; min-height: 46px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: .9rem; }
+.rform input[type="file"] { padding: 8px 0; }
+.rform small { display: block; margin-top: 4px; color: #55575b; }
