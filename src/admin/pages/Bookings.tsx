@@ -5,6 +5,7 @@ import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, INQUIRY_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
+import { RentalForms } from "../RentalForms";
 import { backendConfigured } from "../supabase";
 
 type View = "booking" | "inquiry";
@@ -32,8 +33,9 @@ export function Bookings() {
   return (
     <>
       <PageHeader title="Inquiry & Booking" subtitle="Kelola permintaan sewa dari website hingga booking selesai."
-        actions={<Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button>} />
+        actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button><Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button></>} />
       {backendConfigured && view === "inquiry" && <LiveInquiries />}
+      <RentalForms />
       <Card flush>
         <div className="adm-pad">
           <Tabs label="Jenis daftar" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[

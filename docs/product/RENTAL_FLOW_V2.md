@@ -27,7 +27,7 @@ Aturan turunan dan asumsi (perlu konfirmasi Owner):
 
 1. **Chat WA** — customer bertanya stok; admin kirim stok/link website.
 2. **Syarat & ketentuan** disampaikan; customer setuju.
-3. **Admin mengirim link form** lewat WA (boleh diisi awal dengan unit/tanggal). **Customer mengisi sendiri** — admin tidak mengetik ulang data. Booking dan **kode unik** (mis. `CUS-0001`) tercipta saat form dikirim; pelanggan lama dikenali dari nomor WA. Input manual oleh admin hanya untuk keadaan darurat.
+3. **Form detail tersedia permanen** di alamat `/form-sewa` (tidak dibuat per customer, tidak muncul di Google). Admin mengirim linknya lewat WA setelah customer setuju syarat; customer bisa juga mengisi form permintaan singkat di website. Harga dan daftar unit **satu sumber** dengan form di homepage. Saat form detail dikirim, booking dan **kode unik** (mis. `CUS-0001`) tercipta dan **langsung masuk daftar Inquiry & Booking** — tidak ada menu terpisah. Pelanggan lama dikenali dari nomor WA.
 4. **Form booking detail** (link unik sekali pakai, ada masa berlaku): tanggal + **jam** mulai dan selesai, alamat antar + pin lokasi, upload KTP, KK, SIM, persetujuan pemrosesan data. Harga tampil sebagai rincian: sewa + sopir (bila ada) + **estimasi ongkos antar**.
 5. **Review admin**: periksa dokumen, verifikasi jarak dan kunci ongkos antar final, cek jaminan motor bila > 3 hari, approve.
 6. **Antar unit** ke alamat. **Serah-terima**: admin mencocokkan wajah dengan KTP asli, mengisi checklist kondisi + foto, mencatat jaminan motor.
