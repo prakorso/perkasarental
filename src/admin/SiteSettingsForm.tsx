@@ -86,7 +86,7 @@ export function SiteSettingsForm() {
       </Card>
       <Card title="Hero (banner utama)">
         <div className="adm-formgrid">
-          <Field label="Judul" full hint="Maks 90 karakter."><input value={v.hero_title} onChange={set("hero_title")} maxLength={90} placeholder="Sewa Mobil Praktis & Terpercaya" /></Field>
+          <Field label="Judul" full hint="Maks 90 karakter."><input value={v.hero_title} onChange={set("hero_title")} maxLength={90} placeholder="Perjalanan berikutnya mulai dari sini." /></Field>
           <Field label="Deskripsi" full hint="Maks 280 karakter."><textarea rows={3} value={v.hero_description} onChange={set("hero_description")} maxLength={280} /></Field>
           <ImageField label="Foto hero" hint="PNG/JPG/WebP, maks 2 MB. Rasio ±16:10 (mis. 1148×696) paling pas; bagian tepi kiri terpotong miring." value={v.hero_image_url} kind="hero" onChange={(u) => setV((p) => ({ ...p, hero_image_url: u }))} />
         </div>

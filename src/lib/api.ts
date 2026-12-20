@@ -34,6 +34,6 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
   const body = await res.json().catch(() => ({}));
   const msg = String(body?.message ?? "");
   if (msg.includes("rate_limited")) throw new InquiryError("rate_limited", "Terlalu banyak permintaan dari nomor ini. Coba lagi nanti.");
-  if (msg.startsWith("invalid_")) throw new InquiryError("invalid", "Data tidak valid. Periksa kembali isian Anda.");
+  if (msg.startsWith("invalid_")) throw new InquiryError("invalid", "Data tidak valid. Periksa kembali isianmu.");
   throw new InquiryError("network", "Permintaan gagal dikirim. Coba lagi.");
 }
