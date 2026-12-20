@@ -20,7 +20,15 @@ const utm = (): Record<string, string> => {
 
 /** Mengirim inquiry ke Supabase (RPC submit_inquiry). Tanpa env → mode demo (tidak ada data terkirim). */
 export async function submitInquiry(v: InquiryValues, vehicleLabel: string, honeypot: string, vehicleId = ""): Promise<{ code: string; demo: boolean }> {
-  if (!backendConfigured) { await new Promise((r) => setTimeout(r, 1200)); return { code: "DEMO", demo: true }; }
+  if (!backendConfigured) {
+    await new Promise((r) => setTimeout(r, 600));
+    // Demo: simpan ke penyimpanan lokal prototipe agar alur form detail bisa dicoba.
+    const { createInquiry } = await import("../admin/rentalStore");
+    const { catalog } = await import("./catalog");
+    const car = catalog.vehicles.find((x) => x.id === vehicleId);
+    const saved = createInquiry({ name: v.name, whatsapp: v.phone, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
+    return { code: saved?.code ?? "DEMO", demo: true };
+  }
   let res: Response;
   try {
     res = await fetch(`${URL_}/rest/v1/rpc/submit_inquiry`, {

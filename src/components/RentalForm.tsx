@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { catalog } from "../lib/catalog";
 import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral } from "../lib/rental";
 import { formatRupiah, normalizePhone } from "../lib/format";
-import { submitRentalForm } from "../admin/rentalStore";
+import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
 
@@ -17,9 +17,11 @@ export function RentalForm() {
   useEffect(() => { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex,nofollow"; document.head.appendChild(m); document.title = "Form Booking · Perkasa Rent"; return () => m.remove(); }, []);
   const q = useMemo(() => new URLSearchParams(location.search), []);
   const now = useMemo(() => fromMs(Date.now()), []);
+  const ref = q.get("ref") ?? "";
+  const pre = useMemo(() => (ref ? prefillFromRef(ref) : null), [ref]);
   const [v, setV] = useState({
-    name: "", wa: "", unit: q.get("unit") ?? "", service: "self_drive" as Service,
-    startAt: q.get("mulai") ?? "", endAt: q.get("selesai") ?? "", address: "", mapLink: "", notes: "", agree: false,
+    name: pre?.name ?? "", wa: pre?.whatsapp ?? "", unit: pre ? (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "") : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
+    startAt: pre?.startAt ?? q.get("mulai") ?? "", endAt: pre?.endAt ?? q.get("selesai") ?? "", address: "", mapLink: "", notes: pre?.notes ?? "", agree: false,
   });
   const [files, setFiles] = useState<Record<DocKey, File | null>>({ ktp: null, kk: null, sim: null });
   const [fileErr, setFileErr] = useState<Partial<Record<DocKey, string>>>({});
@@ -55,7 +57,7 @@ export function RentalForm() {
     const r = submitRentalForm({
       name: v.name, whatsapp: v.wa, requestedVehicle: unit!.name, service: v.service, startAt: v.startAt, endAt: v.endAt,
       dailyRate: unit!.pricePerDay, driverRate: unit!.driverPerDay, address: v.address, mapLink: v.mapLink, notes: v.notes,
-      docs: { ktp: files.ktp!.name, kk: files.kk!.name, sim: files.sim!.name },
+      docs: { ktp: files.ktp!.name, kk: files.kk!.name, sim: files.sim!.name }, ref: pre ? ref : undefined,
     });
     if (!r.ok) return setFail(r.reason);
     setDone(r);
@@ -76,13 +78,13 @@ export function RentalForm() {
         ) : (
           <form noValidate onSubmit={onSubmit} className="rform__form">
             <h1>Form Booking</h1>
-            <p className="rform__lead">Lengkapi data di bawah ini. Dokumen dikirim lewat form ini, bukan lewat chat.</p>
+            <p className="rform__lead">{pre ? `Permintaan ${ref}: data awalmu sudah terisi. Tambahkan alamat dan dokumen.` : "Lengkapi data di bawah ini. Dokumen dikirim lewat form ini, bukan lewat chat."}</p>
 
             <section className="rform__card">
               <h2>1. Data diri</h2>
               <div className="form-grid">
-                <div className="field"><label>Nama lengkap (sesuai KTP)</label><input type="text" value={v.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" />{err("name")}</div>
-                <div className="field"><label>Nomor WhatsApp</label><input value={v.wa} onChange={(e) => set("wa", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" />{err("wa")}</div>
+                <div className="field"><label>Nama lengkap (sesuai KTP)</label><input type="text" readOnly={!!pre} value={v.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" />{err("name")}</div>
+                <div className="field"><label>Nomor WhatsApp</label><input readOnly={!!pre} value={v.wa} onChange={(e) => set("wa", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" />{err("wa")}</div>
               </div>
             </section>
 

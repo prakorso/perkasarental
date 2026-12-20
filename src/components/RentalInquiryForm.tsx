@@ -95,8 +95,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
               <div className="success" role="status">
                 <span className="success__icon"><Icon name="check" size={30} stroke={2.2} /></span>
                 {result?.demo ? (
-                  <><h3>Permintaan tervalidasi</h3>
-                  <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan.</p></>
+                  <><h3>Permintaan tersimpan (demo)</h3>
+                  <p>Ini tampilan <strong>demo</strong>: permintaan hanya tersimpan di browser ini. Kode: <strong>{result?.code}</strong></p></>
                 ) : (
                   <><h3>Permintaan terkirim</h3>
                   <p>Terima kasih. Tim kami akan menghubungimu lewat WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
