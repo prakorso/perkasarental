@@ -1,6 +1,10 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # KUNCI: build otomatis dimatikan (exit 0 = lewati build) sampai Fase 8 (Supabase) selesai.
+  # Alur sewa v2 masih menyimpan data di browser; jika terbit, inquiry pengunjung tidak sampai ke admin.
+  # Untuk membuka kunci: hapus baris "ignore" ini.
+  ignore = "exit 0"
 
 [[redirects]]
   from = "/*"

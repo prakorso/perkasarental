@@ -125,3 +125,7 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Surat pernyataan: di layar kecil dibaca satu alur scroll, kolom tanda tangan 200px.
 - Tombol "Tambah Booking Manual" (demo, tidak tersambung) dan catatan kaki dihapus agar sederhana.
 - Belum diuji di perangkat nyata (tanda tangan jari, Safari iOS).
+
+## DL-80 — Netlify dikunci sampai Fase 8
+- `netlify.toml` memakai `ignore = "exit 0"`: semua build otomatis dilewati. Alasan: alur sewa v2 masih lokal (localStorage); bila terbit, inquiry pengunjung tidak sampai ke admin.
+- Membuka kunci: hapus baris `ignore` setelah Fase 8 dan `VITE_RENTAL_FLOW=db` aktif.
