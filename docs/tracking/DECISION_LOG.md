@@ -118,3 +118,10 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Waktu kembali yang diinput = waktu sebenarnya (bukan waktu klik); ditolak bila sebelum sewa dimulai atau di masa depan. Denda disimpan saat submit.
 - Koreksi waktu kembali: wajib alasan, tercatat (dari → ke, alasan, kapan), denda dihitung ulang, tidak mengirim pesan ke customer.
 - Batasan: eskalasi hanya tampil di layar admin yang terbuka; belum ada notifikasi push/WA ke Owner (Fase 8, butuh server). Peran Owner vs admin belum dibedakan di prototipe lokal.
+
+## DL-79 — Dashboard untuk HP & tablet (dipakai saat serah-terima)
+- Daftar Inquiry & Booking berupa kartu di layar ≤1100px (status & nilai terlihat tanpa menggeser tabel); filter dilipat di tombol "Filter".
+- Modal detail: tidak lagi melebar keluar layar; di HP stepper hanya menampilkan langkah sekarang, tombol aksi satu kolom penuh (aksi utama di atas), target sentuh ≥42px.
+- Surat pernyataan: di layar kecil dibaca satu alur scroll, kolom tanda tangan 200px.
+- Tombol "Tambah Booking Manual" (demo, tidak tersambung) dan catatan kaki dihapus agar sederhana.
+- Belum diuji di perangkat nyata (tanda tangan jari, Safari iOS).

@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "../Shell";
-import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, Modal, PayBadge, Search, Tabs, Toolbar, useToast, DEMO } from "../ui";
+import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, PayBadge, Search, Tabs, Toolbar, useToast, DEMO } from "../ui";
 import { navigate, Link } from "../router";
-import { BOOKING_STATUSES, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
+import { BOOKING_STATUSES, bookingById, customerById, fmtDate, fmtRp, nights, vehicleById, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { WaQueue } from "../WaQueue";
 import { LiveInquiries } from "../LiveInquiries";
@@ -29,7 +29,7 @@ export function Bookings() {
   const [view, setView] = useState<ListTab>("inquiry");
   const [q, setQ] = useState(""); const [status, setStatus] = useState(""); const [veh, setVeh] = useState("");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
-  const [modal, setModal] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   const all: Row[] = useMemo(() => {
     const live: Row[] = rentals.map((r) => {
@@ -70,10 +70,10 @@ export function Bookings() {
   return (
     <>
       <PageHeader title="Inquiry & Booking" subtitle="Dari permintaan masuk sampai sewa selesai, dalam satu daftar."
-        actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button><Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button></>} />
+        actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button></>} />
       <WaQueue />
       {flowDb && view === "inquiry" && <LiveInquiries />}
-      <Card flush>
+      <Card flush className="adm-bk">
         <div className="adm-pad">
           <Tabs label="Tahap" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[
             { id: "inquiry", label: `Inquiry (${count("inquiry")})` }, { id: "booking", label: `Booking (${count("booking")})` }, { id: "selesai", label: `Selesai (${count("selesai")})` },
@@ -81,13 +81,29 @@ export function Bookings() {
           <p className="adm-sub" style={{ margin: "8px 0 0" }}>{TAB_HELP[view]}</p>
           <Toolbar>
             <Search value={q} onChange={setQ} placeholder="Cari pelanggan atau ID" />
+            <Button variant="outline" className="adm-filtertoggle" onClick={() => setShowFilters((x) => !x)}>{showFilters ? "Tutup filter" : "Filter"}</Button>
+            <div className={`adm-filters${showFilters ? " is-open" : ""}`}>
             <Field label="Status"><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Semua status</option>{statusOpts.map((s) => <option key={s}>{s}</option>)}</select></Field>
             <Field label="Kendaraan"><select value={veh} onChange={(e) => setVeh(e.target.value)}><option value="">Semua unit</option>{catalog.vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></Field>
             <Field label="Dari tanggal"><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
             <Field label="Sampai tanggal"><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></Field>
             <Button variant="ghost" onClick={reset}>Reset</Button>
+            </div>
           </Toolbar>
         </div>
+        <ul className="adm-rcards">
+          {rows.length === 0 && <li className="adm-rcards__empty">{all.length === 0 ? "Belum ada inquiry. Permintaan dari form website akan muncul di sini." : "Tidak ada data yang cocok dengan filter."}</li>}
+          {rows.map((r) => (
+            <li key={r.key} className="adm-rcard" role="button" tabIndex={0} onClick={() => r.open()} onKeyDown={(e) => { if (e.key === "Enter") r.open(); }}>
+              <div className="adm-rcard__top"><strong>{r.code}</strong>{r.status}</div>
+              <div className="adm-rcard__name">{r.name}<small className="adm-sub">{r.wa}</small></div>
+              <div className="adm-rcard__row"><span>{r.unit || "— Belum dipilih —"}</span><span>{fmtRp(r.amount)}</span></div>
+              <div className="adm-sub">{r.schedule}</div>
+              {r.badge && <div className="adm-sub is-red">{r.badge}</div>}
+              <div className="adm-rcard__src">{r.src}</div>
+            </li>
+          ))}
+        </ul>
         <DataTable rows={rows} rowKey={(r) => r.key} onRowClick={(r) => r.open()} empty={all.length === 0 ? "Belum ada inquiry. Permintaan dari form website akan muncul di sini." : "Tidak ada data yang cocok dengan filter."} columns={[
           { key: "id", header: "ID", render: (r) => <strong>{r.code}</strong> },
           { key: "c", header: "Pelanggan", render: (r) => <><strong>{r.name}</strong><small className="adm-sub">{r.wa}</small></> },
@@ -100,19 +116,6 @@ export function Bookings() {
         ]} />
       </Card>
       {openR && <RentalDetailModal r={openR} onClose={() => setOpenRental(null)} />}
-      <p className="adm-foot"><Icon name="check" size={14} /> Sesuai keputusan produk: inquiry/quoted tidak memblokir ketersediaan; hanya Waiting Payment (hold) dan Confirmed ke atas yang muncul di kalender.</p>
-      {modal && (
-        <Modal title="Tambah Booking Manual" onClose={() => setModal(false)} footer={<><Button variant="outline" onClick={() => setModal(false)}>Batal</Button><Button onClick={() => { setModal(false); toast(DEMO); }}>Simpan</Button></>}>
-          <div className="adm-formgrid">
-            <Field label="Pelanggan"><select>{customers.map((c) => <option key={c.id}>{c.name}</option>)}</select></Field>
-            <Field label="Unit"><select>{vehicles.filter((v) => v.status !== "Inactive").map((v) => <option key={v.id}>{v.name}</option>)}</select></Field>
-            <Field label="Tanggal mulai"><input type="date" /></Field>
-            <Field label="Tanggal selesai"><input type="date" /></Field>
-            <Field label="Layanan"><select><option>Self-drive</option><option>Dengan Sopir</option></select></Field>
-            <Field label="Nilai booking (Rp)"><input type="number" min={0} placeholder="0" /></Field>
-          </div>
-        </Modal>
-      )}
     </>
   );
 }

@@ -119,7 +119,7 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
           </div>
           {collateral && <CollateralForm r={r} />}
           {(r.status === "ready_for_handover" || r.agreement) && (
-            <div style={{ marginTop: 10 }}><Button variant="outline" onClick={() => setShowAgr(true)}>{r.agreement ? "Lihat surat pernyataan" : "Buka surat pernyataan & tanda tangan"}</Button></div>
+            <div style={{ marginTop: 10 }}><Button variant={r.agreement ? "outline" : "primary"} onClick={() => setShowAgr(true)}>{r.agreement ? "Lihat surat pernyataan" : "Buka surat pernyataan & tanda tangan"}</Button></div>
           )}
         </section>
       )}
