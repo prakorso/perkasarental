@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Button, Card, useToast } from "./ui";
 import { confirmLate, markNotif, useRentalState } from "./rentalStore";
 import { NOTIF_LABEL, dueNotifications, manualSender, type NotifRental } from "../lib/notify";
-import { LATE_TOLERANCE_MIN, addMinutes, fromMs, toMs } from "../lib/rental";
-import { fmtDT, unitName } from "./RentalForms";
+import { fromMs, returnAlert } from "../lib/rental";
+import { RentalDetailModal, fmtDT, unitName } from "./RentalForms";
 
 /** Antrian pesan WhatsApp yang sudah waktunya dikirim. Manual: admin klik "Kirim" -> WhatsApp terbuka dengan pesan terisi. */
 export function WaQueue() {
@@ -11,10 +11,11 @@ export function WaQueue() {
   const { rentals, customers } = useRentalState();
   const [now, setNow] = useState(fromMs(Date.now()));
   useEffect(() => { const t = setInterval(() => setNow(fromMs(Date.now())), 30000); return () => clearInterval(t); }, []);
+  const [openId, setOpenId] = useState<string | null>(null);
   const cust = (id: string) => customers.find((c) => c.id === id);
   const items = dueNotifications(rentals as NotifRental[], (r) => { const x = rentals.find((q) => q.id === r.id)!; return { name: cust(x.customerId)?.name ?? "", unit: unitName(x) }; }, now);
   // unit melewati jam selesai + toleransi, admin belum menyatakan "belum kembali"
-  const check = rentals.filter((r) => (r.status === "active" || r.status === "overdue") && !r.lateConfirmed && toMs(addMinutes(r.endAt, LATE_TOLERANCE_MIN)) <= toMs(now));
+  const check = rentals.filter((r) => returnAlert(r, now) !== "none");
   if (!items.length && !check.length) return null;
 
   async function send(i: (typeof items)[number]) {
@@ -29,9 +30,9 @@ export function WaQueue() {
     <Card title={`Antrian WhatsApp (${items.length + check.length})`} className="adm-waq">
       <ul className="adm-waq__list">
         {check.map((r) => (
-          <li key={`chk-${r.id}`} className="is-alert">
-            <div><strong>{r.code} · {cust(r.customerId)?.name}</strong> · {unitName(r)}<br /><span className="adm-sub">Seharusnya kembali {fmtDT(r.endAt)}. Unit belum dikembalikan?</span></div>
-            <div className="adm-inline"><Button variant="outline" onClick={() => confirmLate(r.id)}>Belum kembali, kirim pesan terlambat</Button></div>
+          <li key={`chk-${r.id}`} className={returnAlert(r, now) === "owner" ? "is-alert is-owner" : "is-alert"}>
+            <div><strong>{returnAlert(r, now) === "owner" ? "ESKALASI KE OWNER · " : ""}{r.code} · {cust(r.customerId)?.name}</strong> · {unitName(r)}<br /><span className="adm-sub">Seharusnya kembali {fmtDT(r.endAt)}. {returnAlert(r, now) === "owner" ? "Lebih dari 60 menit sejak peringatan admin tanpa tindakan. " : ""}Unit sudah kembali atau belum?</span></div>
+            <div className="adm-inline"><Button variant="outline" onClick={() => confirmLate(r.id)}>Belum kembali, kirim pesan terlambat</Button><Button variant="outline" onClick={() => setOpenId(r.id)}>Sudah kembali: catat</Button></div>
           </li>
         ))}
         {items.map((i) => {
@@ -48,6 +49,7 @@ export function WaQueue() {
           );
         })}
       </ul>
+      {openId && rentals.find((x) => x.id === openId) && <RentalDetailModal r={rentals.find((x) => x.id === openId)!} onClose={() => setOpenId(null)} />}
     </Card>
   );
 }

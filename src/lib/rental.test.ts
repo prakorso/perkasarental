@@ -131,3 +131,23 @@ describe("antrian notifikasi WA", () => {
     expect(notifText("t1h", base, { name: "Agus", unit: "Avanza" })).toContain("Agus");
   });
 });
+
+import { returnAlert, returnTimeError } from "./rental";
+describe("pengembalian: peringatan & validasi waktu", () => {
+  const r = { status: "active", endAt: "2027-01-03T09:00" };
+  it("peringatan admin lalu eskalasi Owner", () => {
+    expect(returnAlert(r, "2027-01-03T09:29")).toBe("none");
+    expect(returnAlert(r, "2027-01-03T09:30")).toBe("admin");
+    expect(returnAlert(r, "2027-01-03T10:29")).toBe("admin");
+    expect(returnAlert(r, "2027-01-03T10:30")).toBe("owner");
+  });
+  it("tidak ada peringatan bila admin sudah konfirmasi belum kembali / sudah kembali", () => {
+    expect(returnAlert({ ...r, lateConfirmed: true }, "2027-01-04T09:00")).toBe("none");
+    expect(returnAlert({ ...r, status: "returned" }, "2027-01-04T09:00")).toBe("none");
+  });
+  it("waktu kembali: tidak sebelum mulai, tidak di masa depan", () => {
+    expect(returnTimeError("2027-01-01T09:00", "2027-01-01T08:00", "2027-01-03T12:00")).toMatch(/sebelum/);
+    expect(returnTimeError("2027-01-01T09:00", "2027-01-03T13:00", "2027-01-03T12:00")).toMatch(/masa depan/);
+    expect(returnTimeError("2027-01-01T09:00", "2027-01-03T11:00", "2027-01-03T12:00")).toBeNull();
+  });
+});

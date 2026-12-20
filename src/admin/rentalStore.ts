@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { billedDays, addMinutes, canTransition, fromMs, nextCode, STATUS_LABEL, type RentalStatus } from "../lib/rental";
+import { billedDays, addMinutes, lateFee, returnTimeError, canTransition, fromMs, nextCode, STATUS_LABEL, type RentalStatus } from "../lib/rental";
 import type { NotifKind } from "../lib/notify";
 import { normalizePhone } from "../lib/format";
 
@@ -19,6 +19,7 @@ export interface Rental {
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
   agreement?: { version: string; hash: string; signedAt: string; signature: string; ua: string };
   collateral?: { model: string; plate: string; owner: string; condition: string; stnkChecked: boolean; photo: boolean; recordedAt: string; returnedAt?: string };
+  lateFeeAmount?: number; returnCorrections?: { at: string; from: string; to: string; reason: string }[];
   lateConfirmed?: boolean; notif?: Partial<Record<NotifKind, { at: string; state: "sent" | "skipped" }>>;
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
@@ -131,7 +132,10 @@ export function transition(id: string, next: RentalStatus, returnedAt?: string):
     const dur = Math.round((Date.parse(r.endAt + ":00+07:00") - Date.parse(r.startAt + ":00+07:00")) / 60000);
     patch.startedAt = nowLocal(); patch.startAt = patch.startedAt; patch.endAt = addMinutes(patch.startedAt, dur);
   }
-  if (next === "returned") patch.returnedAt = returnedAt;
+  if (next === "returned") {
+    const bad = returnTimeError(r.startedAt, returnedAt ?? "", nowLocal()); if (bad) return { ok: false, reason: bad };
+    patch.returnedAt = returnedAt; patch.lateFeeAmount = lateFee(r.endAt, returnedAt!, r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
+  }
   patchRental(id, patch, `Status → ${STATUS_LABEL[next]}${next === "active" ? " (sewa dimulai, jam selesai dihitung ulang)" : ""}.`);
   return { ok: true };
 }
@@ -140,7 +144,19 @@ export function markNotif(id: string, kind: NotifKind, state: "sent" | "skipped"
   const r = state_().rentals.find((x) => x.id === id); if (!r) return;
   patchRental(id, { notif: { ...r.notif, [kind]: { at: nowLocal(), state } } }, `Notifikasi WA "${kind}" ${state === "sent" ? "dikirim (dibuka di WhatsApp)" : "dilewati"}.`);
 }
-export const confirmLate = (id: string) => patchRental(id, { lateConfirmed: true }, "Admin menyatakan unit belum kembali. Pesan terlambat masuk antrian WA.");
+export const confirmLate = (id: string) => patchRental(id, { lateConfirmed: true, status: "overdue" }, "Admin menyatakan unit belum kembali. Status Terlambat; pesan terlambat masuk antrian WA.");
+
+/** Koreksi waktu unit kembali (mis. admin lupa submit). Wajib alasan; tercatat di riwayat; denda dihitung ulang. Tidak mengirim pesan ke customer. */
+export function correctReturn(id: string, to: string, reason: string): { ok: true } | { ok: false; reason: string } {
+  const r = state_().rentals.find((x) => x.id === id); if (!r || !r.returnedAt) return { ok: false, reason: "Booking belum berstatus dikembalikan." };
+  if (reason.trim().length < 5) return { ok: false, reason: "Tulis alasan koreksi (minimal 5 huruf)." };
+  const bad = returnTimeError(r.startedAt, to, nowLocal()); if (bad) return { ok: false, reason: bad };
+  if (to === r.returnedAt) return { ok: false, reason: "Waktu sama dengan yang tercatat." };
+  const fee = lateFee(r.endAt, to, r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
+  patchRental(id, { returnedAt: to, lateFeeAmount: fee, returnCorrections: [...(r.returnCorrections ?? []), { at: nowLocal(), from: r.returnedAt, to, reason: reason.trim() }] },
+    `Koreksi waktu kembali ${r.returnedAt} → ${to}. Alasan: ${reason.trim()}. Denda menjadi Rp${fee}.`);
+  return { ok: true };
+}
 const state_ = () => state;
 
 export function resetRentalDemo() { commit({ customers: [], rentals: [] }); }

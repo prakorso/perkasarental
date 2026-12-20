@@ -5,8 +5,8 @@ import { Badge, Button, Check, Field, Info, Modal, useToast, type Tone } from ".
 import { vehicles } from "./mock";
 import { catalog } from "../lib/catalog";
 import { fmtRp } from "./mock";
-import { asLike, patchRental, transition, useRentalState, type Rental } from "./rentalStore";
-import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, addMinutes, fromMs, type RentalStatus } from "../lib/rental";
+import { asLike, correctReturn, patchRental, transition, useRentalState, type Rental } from "./rentalStore";
+import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, addMinutes, returnAlert, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
 import { getDoc } from "../lib/docStore";
 
@@ -36,7 +36,9 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
   const dq = deliveryQuote(km === "" ? null : Number(km));
   const idx = MAIN_FLOW.indexOf(r.status);
   const daily = r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0);
-  const late = r.status === "active" || r.status === "overdue" ? lateFee(r.endAt, retAt, daily) : r.returnedAt ? lateFee(r.endAt, r.returnedAt, daily) : 0;
+  const late = r.status === "active" || r.status === "overdue" ? lateFee(r.endAt, retAt, daily) : r.returnedAt ? (r.lateFeeAmount ?? lateFee(r.endAt, r.returnedAt, daily)) : 0;
+  const alert = returnAlert(r, fromMs(Date.now()));
+  const [corrAt, setCorrAt] = useState(r.returnedAt ?? ""); const [corrWhy, setCorrWhy] = useState(""); const [corrOpen, setCorrOpen] = useState(false);
   const [confirmStart, setConfirmStart] = useState(false);
   const go = (next: RentalStatus) => {
     if (next === "active" && !confirmStart) { const ok = canTransition(asLike(r), next, rentals.map(asLike)); if (!ok.ok) return toast(ok.reason); setConfirmStart(true); return; }
@@ -141,10 +143,24 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
 
       {(running || r.returnedAt) && (
         <section className="adm-sec"><h3>Pengembalian</h3>
-          {running && <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} onChange={(e) => setRetAt(e.target.value)} /></Field>}
+          {running && alert !== "none" && <p className={`adm-margin ${alert === "owner" ? "is-bad" : ""}`}>{alert === "owner" ? "ESKALASI: lebih dari 60 menit lewat jam selesai tanpa tindakan." : "Sudah lewat jam selesai + toleransi 30 menit."} Jika unit sudah kembali, isi waktu sebenarnya di bawah, bukan waktu sekarang.</p>}
+          {running && <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Jika admin terlambat mencatat, isi waktu yang benar: denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} max={fromMs(Date.now() + 5 * 60000)} onChange={(e) => setRetAt(e.target.value)} /></Field>}
+          {r.returnedAt && !running && <p className="adm-sub" style={{ margin: "0 0 6px" }}>Unit kembali {fmtDT(r.returnedAt)}.</p>}
           {r.collateral && <CollateralForm r={r} />}
           {r.collateral && !r.collateral.returnedAt && (running || r.status === "returned") && <Check label="Jaminan motor sudah dikembalikan ke customer" onChange={(v) => v && patchRental(r.id, { collateral: { ...r.collateral!, returnedAt: fromMs(Date.now()) } }, "Jaminan motor dikembalikan ke customer.")} checked={false} />}
           <p className={`adm-margin ${late > 0 ? "is-bad" : "is-good"}`} style={{ margin: 0 }}>{late > 0 ? `Denda keterlambatan: ${fmtRp(late)}` : "Tidak ada denda."}</p>
+          {r.returnedAt && !running && (
+            <div className="adm-corr">
+              {!corrOpen ? <div><Button variant="outline" onClick={() => setCorrOpen(true)}>Koreksi waktu kembali</Button></div> : (
+                <>
+                  <Field label="Waktu kembali yang benar"><input type="datetime-local" value={corrAt} max={fromMs(Date.now() + 5 * 60000)} onChange={(e) => setCorrAt(e.target.value)} /></Field>
+                  <Field label="Alasan koreksi" hint="Wajib. Tercatat di riwayat. Koreksi tidak mengirim pesan apa pun ke customer."><input value={corrWhy} onChange={(e) => setCorrWhy(e.target.value)} placeholder="Mis. admin lupa submit, unit kembali pukul 13.10" /></Field>
+                  <div className="adm-inline"><Button onClick={() => { const res = correctReturn(r.id, corrAt, corrWhy); toast(res.ok ? "Waktu kembali dikoreksi, denda dihitung ulang." : res.reason); if (res.ok) { setCorrOpen(false); setCorrWhy(""); } }}>Simpan koreksi</Button><Button variant="ghost" onClick={() => setCorrOpen(false)}>Batal</Button></div>
+                </>
+              )}
+              {!!r.returnCorrections?.length && <ul>{r.returnCorrections.map((c, i) => <li key={i}>{fmtDT(c.at)}: {fmtDT(c.from)} → {fmtDT(c.to)} ({c.reason})</li>)}</ul>}
+            </div>
+          )}
         </section>
       )}
 

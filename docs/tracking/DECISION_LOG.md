@@ -112,3 +112,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Sesuai aturan Owner: pesan terlambat HANYA masuk antrian setelah admin menekan "Belum kembali"; sebelum itu hanya admin yang diingatkan (kartu kuning).
 - Pengiriman manual (tombol membuka wa.me dengan pesan terisi, Salin, Lewati). `WaSender` adalah titik sambung WhatsApp Business API resmi; aturan jadwal tidak berubah saat diganti.
 - Antrian dihitung ulang tiap 30 detik saat halaman admin terbuka. Belum ada pengiriman otomatis di latar belakang (butuh server + WA API, Fase 8). Isi pesan belum direview Owner.
+
+## DL-78 — Fase 7: alur pengembalian
+- Peringatan admin pada jam selesai + 30 menit; **eskalasi ke Owner** 60 menit setelahnya bila admin belum bertindak (`returnAlert`). Admin memilih "Belum kembali" (status Terlambat, pesan terlambat masuk antrian) atau "Sudah kembali: catat".
+- Waktu kembali yang diinput = waktu sebenarnya (bukan waktu klik); ditolak bila sebelum sewa dimulai atau di masa depan. Denda disimpan saat submit.
+- Koreksi waktu kembali: wajib alasan, tercatat (dari → ke, alasan, kapan), denda dihitung ulang, tidak mengirim pesan ke customer.
+- Batasan: eskalasi hanya tampil di layar admin yang terbuka; belum ada notifikasi push/WA ke Owner (Fase 8, butuh server). Peran Owner vs admin belum dibedakan di prototipe lokal.

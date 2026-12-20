@@ -133,3 +133,22 @@ export function canTransition(r: RentalLike, next: RentalStatus, all: RentalLike
   }
   return { ok: true };
 }
+
+/* ---------- pengembalian (Fase 7) ---------- */
+/** Eskalasi ke Owner bila admin belum bertindak 60 menit setelah peringatan admin. */
+export const OWNER_ESCALATION_MIN = 60;
+export type ReturnAlert = "none" | "admin" | "owner";
+/** Peringatan unit belum diproses kembali. "admin" = lewat jam selesai + toleransi; "owner" = 60 menit setelahnya tanpa tindakan admin. */
+export function returnAlert(r: { status: string; endAt: string; lateConfirmed?: boolean }, nowLocal: string): ReturnAlert {
+  if ((r.status !== "active" && r.status !== "overdue") || r.lateConfirmed) return "none";
+  const over = (toMs(nowLocal) - toMs(r.endAt)) / MIN;
+  if (over >= LATE_TOLERANCE_MIN + OWNER_ESCALATION_MIN) return "owner";
+  return over >= LATE_TOLERANCE_MIN ? "admin" : "none";
+}
+/** Waktu kembali yang diinput harus masuk akal: tidak sebelum sewa dimulai dan tidak di masa depan (toleransi 5 menit). */
+export function returnTimeError(startedAt: string | undefined, returnedAt: string, nowLocal: string): string | null {
+  if (!isLocalDateTime(returnedAt)) return "Isi waktu unit kembali.";
+  if (startedAt && toMs(returnedAt) < toMs(startedAt)) return "Waktu kembali tidak boleh sebelum sewa dimulai.";
+  if (toMs(returnedAt) > toMs(nowLocal) + 5 * MIN) return "Waktu kembali tidak boleh di masa depan.";
+  return null;
+}
