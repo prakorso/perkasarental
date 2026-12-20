@@ -8,7 +8,6 @@ import { CalendarPage } from "./pages/CalendarPage";
 import { Inventory, VehicleDetail, VehicleForm } from "./pages/Inventory";
 import { LiveInventory } from "./LiveInventory";
 import { Customers } from "./pages/Customers";
-import { Handover } from "./pages/Handover";
 import { MaintenancePage } from "./pages/Maintenance";
 import { Finance } from "./pages/Finance";
 import { Marketing, ArticleEditor } from "./pages/Marketing";
@@ -27,7 +26,6 @@ function Route() {
   if (a === "unit" && backendConfigured) return <LiveInventory />;
   if (a === "unit") return !b ? <Inventory /> : b === "baru" ? <VehicleForm /> : c === "edit" ? <VehicleForm id={b} /> : <VehicleDetail id={b} />;
   if (a === "pelanggan") return <Customers />;
-  if (a === "serah-terima") return <Handover />;
   if (a === "perawatan") return <MaintenancePage />;
   if (a === "keuangan") return <Finance tab={b === "laporan" ? "laporan" : b === "biaya" ? "biaya" : "transaksi"} />;
   if (a === "marketing") return b === "artikel" && c ? <ArticleEditor id={c} /> : <Marketing />;

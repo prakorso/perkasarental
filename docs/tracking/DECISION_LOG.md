@@ -133,3 +133,6 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 ## DL-81 — Audit tampilan HP/tablet seluruh halaman admin
 - Audit otomatis 7 lebar layar (360–1180px) × 16 halaman: tidak ada overflow horizontal; masalah tampilan diperbaiki: lonceng/akun pindah ke bar atas (tidak lagi memakan satu baris sendiri), tab tidak terpotong, semua tabel DataTable menjadi kartu berlabel di ≤760px, daftar booking berupa kartu di ≤1360px.
 - Catatan: halaman "Serah Terima" di sidebar masih data contoh (BK-2702) dan belum tersambung ke alur sewa v2.
+
+## DL-82 — Halaman "Serah Terima" (data contoh) dihapus
+- Menu, rute, dan halaman `Handover` dihapus: serah-terima dilakukan di detail booking (Inquiry & Booking) lewat verifikasi, jaminan, tanda tangan, dan Submit. Tautan notifikasi contoh dialihkan ke Inquiry & Booking.

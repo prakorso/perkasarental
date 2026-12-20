@@ -15,7 +15,6 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { to: "/admin/kalender", label: "Kalender Unit", icon: "calendar" },
     { to: "/admin/unit", label: "Unit & Inventory", icon: "boxes" },
     { to: "/admin/pelanggan", label: "Pelanggan", icon: "users" },
-    { to: "/admin/serah-terima", label: "Serah Terima", icon: "clipboard" },
     { to: "/admin/perawatan", label: "Perawatan", icon: "wrench" },
   ] },
   { group: "Keuangan", items: [

@@ -163,7 +163,7 @@ export type NotifKind = "inquiry" | "return" | "overdue" | "maintenance" | "auto
 export const notifications: { kind: NotifKind; title: string; text: string; time: string; to: string }[] = [
   { kind: "inquiry", title: "2 inquiry baru dari website", text: "BK-2707 dan BK-2708 menunggu ditinjau.", time: "Hari ini", to: "/admin/booking" },
   { kind: "overdue", title: "Sewa terlambat: B 2345 ABC", text: "BK-2706 seharusnya kembali 17 Jan.", time: "1 hari lalu", to: "/admin/booking/BK-2706" },
-  { kind: "return", title: "Pengembalian mendatang", text: "B 1234 XYZ hari ini · B 4567 GHI 20 Jan.", time: "Hari ini", to: "/admin/serah-terima" },
+  { kind: "return", title: "Pengembalian mendatang", text: "B 1234 XYZ hari ini · B 4567 GHI 20 Jan.", time: "Hari ini", to: "/admin/booking" },
   { kind: "maintenance", title: "Perawatan mendatang", text: "B 3456 DEF ganti oli 25 Jan.", time: "7 hari lagi", to: "/admin/perawatan" },
   { kind: "automation", title: "Pengingat otomatis (contoh)", text: "Pengingat pembayaran terkirim ke BK-2704.", time: "Hari ini", to: "/admin/booking/BK-2704" },
 ];
