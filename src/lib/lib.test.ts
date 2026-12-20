@@ -56,3 +56,23 @@ describe("pricing", () => {
     expect(estimate(undefined, "self-drive", "2027-01-10", "2027-01-12").total).toBe(0);
   });
 });
+
+import { docFileError, docPath, isValidDocPath } from "./docStorage";
+describe("docStorage", () => {
+  const tok = "0123456789abcdef0123456789abcdef";
+  it("path sesuai aturan database", () => {
+    const p = docPath(tok, "ktp", "image/png")!;
+    expect(isValidDocPath(p)).toBe(true);
+    expect(p.startsWith(tok + "/ktp-")).toBe(true);
+    expect(docPath("BK-123", "ktp", "image/png")).toBeNull();
+    expect(docPath(tok, "ktp", "image/gif")).toBeNull();
+    expect(isValidDocPath(tok + "/../x.jpg")).toBe(false);
+    expect(isValidDocPath("0".repeat(32) + "/sim-a1b2c3d4.pdf")).toBe(true);
+  });
+  it("validasi file", () => {
+    expect(docFileError({ type: "image/jpeg", size: 1000 })).toBeNull();
+    expect(docFileError({ type: "text/html", size: 1000 })).toMatch(/Format/);
+    expect(docFileError({ type: "image/png", size: 6 * 1024 * 1024 })).toMatch(/5 MB/);
+    expect(docFileError({ type: "image/png", size: 0 })).toMatch(/kosong/);
+  });
+});

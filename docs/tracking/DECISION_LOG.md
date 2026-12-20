@@ -153,3 +153,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - `submit_inquiry` mengisi start_at/end_at dan tarif dari katalog di server.
 - Diuji (di-rollback): inquiry → start_at/end_at benar, tarif 450000/300000, token 32 hex, CUS-0001, blok unit ada saat docs_review dan lepas saat returned. Data uji lama (BK-3418EC) dihapus atas persetujuan Owner.
 - Advisor keamanan: peringatan RPC publik bersifat disengaja; "Leaked password protection" belum aktif (setelan dashboard Supabase, disarankan diaktifkan).
+
+## DL-86 — Fase 8b: penyimpanan dokumen privat (DITERAPKAN)
+- Bucket `rental-docs` PRIVAT, maks 5 MB, hanya JPG/PNG/WEBP/PDF. Customer (anon) hanya bisa MENGUNGGAH ke `<form_token>/<ktp|kk|sim>-<8hex>.<ext>` selama dokumen booking belum disetujui; maks 12 file per token; tidak bisa membaca, menimpa, atau menghapus. Owner membaca lewat tautan bertanda tangan 5 menit.
+- Diuji di SQL sebagai peran anon: unggah valid lolos; token salah, nama file aneh, bucket lain ditolak; anon tidak bisa membaca. Diuji lewat HTTP: token salah ditolak (403), daftar file anon kosong. Unggah sukses lewat HTTP belum diuji end-to-end agar tidak meninggalkan file uji (file di storage tidak bisa dihapus lewat SQL).
+- Kode klien: `src/lib/docStorage.ts` (aturan nama sama dengan database, diuji) dan `src/admin/docAccess.ts`. Belum dipakai UI sampai 8d.
+- Kebijakan lama simpan dokumen masih belum diputuskan.
