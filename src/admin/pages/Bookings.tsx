@@ -36,7 +36,7 @@ export function Bookings() {
       const c = rcust.find((x) => x.id === r.customerId);
       return {
         key: r.id, code: r.code, name: c?.name ?? "", wa: `${c?.code ?? ""} · ${c?.whatsapp ?? ""}`, unit: unitName(r), unitSub: r.requestedVehicle && r.requestedVehicle !== unitName(r) ? `Diminta: ${r.requestedVehicle}` : undefined,
-        start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDate(r.startAt.slice(0, 10))} ${r.startAt.slice(11)} – ${fmtDate(r.endAt.slice(0, 10))}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
+        start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDate(r.startAt.slice(0, 10))}, ${r.startAt.slice(11)}\n→ ${fmtDate(r.endAt.slice(0, 10))}, ${r.endAt.slice(11)}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
         pay: <Badge>Bayar saat serah-terima</Badge>, status: <StatusBadge s={r.status} />, statusText: STATUS_LABEL[r.status], tab: tabOf(r.status), vehicleId: r.vehicleId,
         src: (
           <>
@@ -98,7 +98,7 @@ export function Bookings() {
               <div className="adm-rcard__top"><strong>{r.code}</strong>{r.status}</div>
               <div className="adm-rcard__name">{r.name}<small className="adm-sub">{r.wa}</small></div>
               <div className="adm-rcard__row"><span>{r.unit || "— Belum dipilih —"}</span><span>{fmtRp(r.amount)}</span></div>
-              <div className="adm-sub">{r.schedule}</div>
+              <div className="adm-sub adm-sched">{r.schedule}</div>
               {r.badge && <div className="adm-sub is-red">{r.badge}</div>}
               <div className="adm-rcard__src">{r.src}</div>
             </li>
@@ -109,10 +109,9 @@ export function Bookings() {
           { key: "c", header: "Pelanggan", render: (r) => <><strong>{r.name}</strong><small className="adm-sub">{r.wa}</small></> },
           { key: "v", header: "Unit", render: (r) => <>{r.unit || "— Belum dipilih —"}{r.unitSub && <small className="adm-sub">{r.unitSub}</small>}</> },
           { key: "src", header: "Sumber", render: (r) => r.src },
-          { key: "d", header: "Jadwal", render: (r) => r.schedule },
+          { key: "d", header: "Jadwal", render: (r) => <span className="adm-sched">{r.schedule}</span> },
           { key: "n", header: view === "inquiry" ? "Estimasi" : "Nilai", align: "right", render: (r) => fmtRp(r.amount) },
-          { key: "p", header: "Pembayaran", render: (r) => r.pay },
-          { key: "s", header: "Status", render: (r) => <>{r.status}{r.badge && <small className="adm-sub is-red">{r.badge}</small>}</> },
+                    { key: "s", header: "Status", render: (r) => <>{r.status}{r.badge && <small className="adm-sub is-red">{r.badge}</small>}</> },
         ]} />
       </Card>
       {openR && <RentalDetailModal r={openR} onClose={() => setOpenRental(null)} />}

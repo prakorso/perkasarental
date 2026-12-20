@@ -318,7 +318,9 @@ body { background: #f5f5f6; }
 /* ---- Daftar booking: kartu untuk tablet & HP ---- */
 .adm-rcards, .adm-filtertoggle { display: none; }
 .adm-filters { display: contents; }
-@media (max-width: 1100px) {
+.adm-sched { white-space: pre-line; font-variant-numeric: tabular-nums; }
+.adm-bk .adm-table td strong { white-space: nowrap; }
+@media (max-width: 1360px) {
   .adm-bk .adm-table-wrap { display: none; }
   .adm-rcards { display: grid; gap: 10px; list-style: none; margin: 0; padding: 4px 16px 16px; }
   .adm-rcard { border: 1px solid #e4e4e7; border-radius: 14px; padding: 14px; display: grid; gap: 6px; cursor: pointer; background: #fff; }
