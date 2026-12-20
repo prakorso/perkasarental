@@ -98,3 +98,11 @@ describe("surat pernyataan", () => {
   });
   it("versi tercatat", () => { expect(AGREEMENT_VERSION).toBeTruthy(); expect(agreementSections(i).length).toBeGreaterThan(5); });
 });
+
+describe("jaminan dikembalikan sebelum selesai", () => {
+  it("menolak completed bila jaminan belum kembali", () => {
+    const r = { status: "returned" as const, vehicleId: "v", startAt: "2027-01-01T09:00", endAt: "2027-01-06T09:00", deliveryLocked: true, docsApproved: true, collateralRecorded: true, collateralPending: true };
+    expect(canTransition(r as never, "completed", []).ok).toBe(false);
+    expect(canTransition({ ...r, collateralPending: false } as never, "completed", []).ok).toBe(true);
+  });
+});

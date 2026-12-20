@@ -100,3 +100,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Tanda tangan digambar di layar (canvas) saat serah-terima; yang disimpan: gambar, versi teks, SHA-256 isi surat, waktu (WIB), user-agent. Kekuatan hukum tanda tangan elektronik **perlu verifikasi**.
 - Status Aktif (mulai sewa) kini mensyaratkan surat sudah ditandatangani. Cetak/simpan PDF lewat dialog cetak browser (tanpa dependensi baru).
 - Customer dapat membaca T&C dari form detail sebelum menyetujui.
+
+## DL-76 — Fase 5: jaminan motor & konfirmasi mulai sewa
+- Jaminan (sewa >3 hari) dicatat lewat form: merek/tipe, plat, nama pemilik STNK, kondisi, foto opsional, "STNK asli diperiksa". Wajib sebelum Siap Serah-Terima.
+- "Submit: mulai sewa" membuka konfirmasi (jam mulai = saat ditekan, jam selesai dihitung ulang, jaminan, total yang diterima).
+- Status Selesai ditolak selama jaminan belum dicentang "dikembalikan ke customer".
+- Tidak ada deposit tunai (keputusan Owner DL-65). Surat pernyataan ditunda penyusunannya; kerangka teknis sudah ada.

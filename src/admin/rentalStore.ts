@@ -17,6 +17,7 @@ export interface Rental {
   requestedVehicle?: string; vehicleName?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
   agreement?: { version: string; hash: string; signedAt: string; signature: string; ua: string };
+  collateral?: { model: string; plate: string; owner: string; condition: string; stnkChecked: boolean; photo: boolean; recordedAt: string; returnedAt?: string };
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
 interface State { customers: RCustomer[]; rentals: Rental[] }
@@ -35,7 +36,7 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 export const useRentalState = (): State => useSyncExternalStore(subscribe, () => state);
 
 /** Bentuk yang dibaca aturan inti (turunan: surat sudah ditandatangani?). */
-export const asLike = (r: Rental) => ({ ...r, agreementSigned: !!r.agreement });
+export const asLike = (r: Rental) => ({ ...r, agreementSigned: !!r.agreement, collateralPending: !!r.collateral && !r.collateral.returnedAt });
 
 export const findCustomerByPhone = (phone: string): RCustomer | undefined => {
   const n = normalizePhone(phone); return n ? state.customers.find((c) => c.whatsapp === n) : undefined;

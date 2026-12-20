@@ -1,3 +1,4 @@
+import { CollateralForm } from "./Collateral";
 import { AgreementModal } from "./Agreement";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Check, Field, Info, Modal, useToast, type Tone } from "./ui";
@@ -5,7 +6,7 @@ import { vehicles } from "./mock";
 import { catalog } from "../lib/catalog";
 import { fmtRp } from "./mock";
 import { asLike, patchRental, transition, useRentalState, type Rental } from "./rentalStore";
-import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, fromMs, type RentalStatus } from "../lib/rental";
+import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, addMinutes, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
 import { getDoc } from "../lib/docStore";
 
@@ -36,7 +37,9 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
   const idx = MAIN_FLOW.indexOf(r.status);
   const daily = r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0);
   const late = r.status === "active" || r.status === "overdue" ? lateFee(r.endAt, retAt, daily) : r.returnedAt ? lateFee(r.endAt, r.returnedAt, daily) : 0;
+  const [confirmStart, setConfirmStart] = useState(false);
   const go = (next: RentalStatus) => {
+    if (next === "active" && !confirmStart) { const ok = canTransition(asLike(r), next, rentals.map(asLike)); if (!ok.ok) return toast(ok.reason); setConfirmStart(true); return; }
     const res = transition(r.id, next, next === "returned" ? retAt : undefined);
     toast(res.ok ? `Status: ${STATUS_LABEL[next]}` : res.reason);
   };
@@ -106,23 +109,41 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
         )}
       </section>
 
-      {open && !running && (
+      {open && !running && !r.startedAt && (
         <section className="adm-sec"><h3>Syarat sebelum serah-terima</h3>
           <ul className="adm-ready">{ready.map(([t, ok]) => <li key={t} className={ok ? "is-ok" : ""}><span className="dot">✓</span>{t}</li>)}</ul>
           <div style={{ marginTop: 10 }}>
-            {collateral && <Check label="Jaminan motor dicatat" checked={r.collateralRecorded} hint="Placeholder: diganti form jaminan di Fase 5." onChange={(v) => patchRental(r.id, { collateralRecorded: v }, v ? "Jaminan motor dicatat." : "Catatan jaminan dicabut.")} />}
             {r.status === "ready_for_handover" && <Check label="Verifikasi serah-terima selesai" hint="Wajah customer cocok dengan KTP asli, dan KTP/SIM asli diperiksa langsung." checked={!!r.handoverVerified} onChange={(v) => patchRental(r.id, { handoverVerified: v }, v ? "Verifikasi serah-terima dicentang." : "Verifikasi serah-terima dicabut.")} />}
           </div>
+          {collateral && <CollateralForm r={r} />}
           {(r.status === "ready_for_handover" || r.agreement) && (
             <div style={{ marginTop: 10 }}><Button variant="outline" onClick={() => setShowAgr(true)}>{r.agreement ? "Lihat surat pernyataan" : "Buka surat pernyataan & tanda tangan"}</Button></div>
           )}
         </section>
       )}
+      {confirmStart && (() => {
+        const now = fromMs(Date.now()); const dur = Math.round((Date.parse(r.endAt + ":00+07:00") - Date.parse(r.startAt + ":00+07:00")) / 60000);
+        return (
+          <Modal title="Mulai sewa sekarang?" onClose={() => setConfirmStart(false)} footer={<><Button onClick={() => { setConfirmStart(false); const res = transition(r.id, "active"); toast(res.ok ? "Sewa dimulai." : res.reason); }}>Ya, mulai sewa</Button><Button variant="outline" onClick={() => setConfirmStart(false)}>Batal</Button></>}>
+            <dl className="adm-sum">
+              <div><dt>Unit</dt><dd>{unitName(r)}</dd></div>
+              <div><dt>Customer</dt><dd>{c?.name}</dd></div>
+              <div><dt>Mulai (dicatat sekarang)</dt><dd><strong>{fmtDT(now)}</strong></dd></div>
+              <div><dt>Selesai</dt><dd><strong>{fmtDT(addMinutes(now, dur))}</strong> ({days} hari)</dd></div>
+              {r.collateral && <div><dt>Jaminan</dt><dd>{r.collateral.model} · {r.collateral.plate}</dd></div>}
+              <div className="adm-sum--full"><dt>Total dibayar saat serah-terima</dt><dd><strong>{fmtRp(rent + (r.deliveryFee ?? 0))}</strong></dd></div>
+            </dl>
+            <p className="adm-sub">Jam mulai & selesai dihitung dari saat tombol ini ditekan, bukan dari jadwal permintaan. Pembayaran diterima langsung oleh admin.</p>
+          </Modal>
+        );
+      })()}
       {showAgr && <AgreementModal r={r} c={c} onClose={() => setShowAgr(false)} />}
 
       {(running || r.returnedAt) && (
         <section className="adm-sec"><h3>Pengembalian</h3>
           {running && <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} onChange={(e) => setRetAt(e.target.value)} /></Field>}
+          {r.collateral && <CollateralForm r={r} />}
+          {r.collateral && !r.collateral.returnedAt && (running || r.status === "returned") && <Check label="Jaminan motor sudah dikembalikan ke customer" onChange={(v) => v && patchRental(r.id, { collateral: { ...r.collateral!, returnedAt: fromMs(Date.now()) } }, "Jaminan motor dikembalikan ke customer.")} checked={false} />}
           <p className={`adm-margin ${late > 0 ? "is-bad" : "is-good"}`} style={{ margin: 0 }}>{late > 0 ? `Denda keterlambatan: ${fmtRp(late)}` : "Tidak ada denda."}</p>
         </section>
       )}
