@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PageHeader } from "../Shell";
-import { Button, Card, DataTable, Field, MaintBadge, Modal, Stat, useToast, DEMO } from "../ui";
+import { Button, Card, DataTable, Field, Info, MaintBadge, Modal, Stat, useToast, DEMO } from "../ui";
 import { fmtDate, fmtNum, fmtRp, maintenance, vehicleById, vehicles, diffDays, TODAY } from "../mock";
 
 export function MaintenancePage() {
@@ -41,7 +41,7 @@ export function MaintenancePage() {
           <Field label="Tanggal mulai"><input type="date" /></Field>
           <Field label="Tanggal selesai"><input type="date" /></Field>
           <Field label="Bengkel"><input /></Field><Field label="Estimasi biaya (Rp)"><input type="number" min={0} /></Field>
-        </div><p className="adm-note">Jadwal yang disimpan nanti otomatis memblokir unit di Kalender.</p>
+        </div><Info text="Jadwal yang disimpan nanti otomatis memblokir unit di Kalender." />
       </Modal>}
     </>
   );

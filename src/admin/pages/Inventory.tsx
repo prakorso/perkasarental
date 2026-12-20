@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PageHeader } from "../Shell";
-import { Badge, Button, Card, DataTable, Dl, Field, MaintBadge, Modal, Search, Tabs, Toolbar, VehicleBadge, BookingBadge, useToast, DEMO } from "../ui";
+import { Badge, Button, Card, DataTable, Dl, Field, Info, MaintBadge, Modal, Search, Tabs, Toolbar, VehicleBadge, BookingBadge, useToast, DEMO } from "../ui";
 import { Link, navigate } from "../router";
 import { Icon } from "../../components/Icon";
 import { bookings, customerById, fmtDate, fmtNum, fmtRp, maintenance, vehicleById, vehicles, type Vehicle, type VehicleStatus } from "../mock";
@@ -106,7 +106,7 @@ export function VehicleForm({ id }: { id?: string }) {
             <label className="adm-photo adm-photo--add"><Icon name="plus" size={24} /><span>Tambah foto</span>
               <input type="file" accept="image/*" multiple hidden onChange={(e) => setPhotos((p) => [...p, ...Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f))])} /></label>
           </div>
-          <p className="adm-note">Pratinjau lokal saja; file tidak diunggah ke mana pun.</p>
+          <Info text="Pratinjau lokal saja; file tidak diunggah ke mana pun." />
         </Card>
         <Card title="Dokumen Kendaraan">
           <ul className="adm-docs">

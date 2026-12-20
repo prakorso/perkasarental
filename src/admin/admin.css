@@ -263,3 +263,15 @@ body { background: #f5f5f6; }
 /* Tipografi merek di dashboard */
 .adm-head h1, .adm-card__head h2, .adm-kpi__value, .adm-btn { font-family: var(--font-display); }
 .adm-check { display: flex; gap: 8px; align-items: center; font-size: .86rem; font-weight: 500; }
+.adm-partners { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.adm-partners li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; flex-wrap: wrap; }
+.adm-margin { font-size: .8rem; font-weight: 600; } .adm-margin.is-bad { color: #b00e1b; } .adm-margin.is-good { color: #17713c; }
+
+/* Kotak centang ringkas + tooltip info */
+.adm-field input[type=checkbox], .adm-check input[type=checkbox] { width: 16px; height: 16px; padding: 0; margin: 0; flex: none; accent-color: var(--red); box-shadow: none; }
+.adm-check { margin-bottom: 14px; cursor: pointer; }
+.adm-field > span { display: flex; align-items: center; gap: 6px; }
+.adm-info { position: relative; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #b5b5ba; color: #6b6b72; font: 600 .62rem/1 var(--font); font-style: normal; cursor: help; flex: none; }
+.adm-info:hover, .adm-info:focus { border-color: var(--red); color: var(--red); outline: none; }
+.adm-info::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); transform: none; margin-left: -8px; width: max-content; max-width: 240px; padding: 8px 10px; border-radius: 8px; background: #171717; color: #fff; font: 500 .74rem/1.4 var(--font); text-align: left; white-space: normal; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 50; }
+.adm-info:hover::after, .adm-info:focus::after { opacity: 1; }

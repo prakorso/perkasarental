@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { supabase } from "./supabase";
-import { Card, Field, useToast } from "./ui";
+import { Card, Field, Info, useToast } from "./ui";
 import { ImageField } from "./ImageField";
 
 /** Bentuk baris `site_settings` (kolom snake_case persis seperti di database). */
@@ -58,7 +58,7 @@ export function SiteSettingsForm() {
           <Field label="Deskripsi" full hint="Maks 280 karakter."><textarea rows={3} value={v.hero_description} onChange={set("hero_description")} maxLength={280} /></Field>
           <ImageField label="Foto hero" hint="PNG/JPG/WebP, maks 2 MB. Rasio ±16:10 (mis. 1148×696) paling pas; bagian tepi kiri terpotong miring." value={v.hero_image_url} kind="hero" onChange={(u) => setV((p) => ({ ...p, hero_image_url: u }))} />
         </div>
-        <p className="adm-note">Kolom yang dikosongkan memakai nilai bawaan dari kode. Daftar unit, harga, dan foto unit akan dikelola dari modul Unit setelah Tahap 3.</p>
+        <Info text="Kolom yang dikosongkan memakai nilai bawaan dari kode. Daftar unit, harga, dan foto unit akan dikelola dari modul Unit setelah Tahap 3." />
       </Card>
       <div className="adm-formbar"><span style={{ flex: 1 }} /><button type="button" className="adm-btn adm-btn--primary" disabled={dis} onClick={save}>{dis ? "Menyimpan…" : "Simpan Tampilan"}</button></div>
     </>

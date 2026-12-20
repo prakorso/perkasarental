@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PageHeader } from "../Shell";
-import { Badge, Button, Card, DataTable, Field, Kpi, Modal, Tabs, useToast, DEMO } from "../ui";
+import { Badge, Button, Card, DataTable, Field, Info, Kpi, Modal, Tabs, useToast, DEMO } from "../ui";
 import { Donut, LineChart } from "../charts";
 import { Icon } from "../../components/Icon";
 import { Link, navigate, useLocation } from "../router";
@@ -155,7 +155,7 @@ export function ArticleEditor({ id }: { id: string }) {
           <Card title="Thumbnail">
             <label className="adm-thumbup">{thumb ? <img src={thumb} alt="Pratinjau thumbnail" /> : <><Icon name="image" size={28} /><span>Pilih gambar</span></>}
               <input type="file" accept="image/*" hidden onChange={(e) => { const fl = e.target.files?.[0]; if (fl) setThumb(URL.createObjectURL(fl)); }} /></label>
-            <p className="adm-note">Pratinjau lokal; tidak diunggah.</p>
+            <Info text="Pratinjau lokal; tidak diunggah." />
           </Card>
           <Card title="SEO">
             <Field label={`Meta title (${f.metaTitle.length}/60)`} full><input value={f.metaTitle} maxLength={70} onChange={(e) => set("metaTitle", e.target.value)} /></Field>

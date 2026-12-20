@@ -1,4 +1,4 @@
-import { Card, Kpi, DataTable, BookingBadge, Badge } from "../ui";
+import { Info, Card, Kpi, DataTable, BookingBadge } from "../ui";
 import { Donut, BarChart } from "../charts";
 import { PageHeader } from "../Shell";
 import { Icon, type IconName } from "../../components/Icon";
@@ -76,7 +76,7 @@ export function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="adm-note"><Badge tone="gray">Demo</Badge> Notifikasi otomatis hanyalah contoh tampilan.</p>
+          <Info text="Demo: notifikasi otomatis hanyalah contoh tampilan." />
         </Card>
       </div>
       <p className="adm-foot">Seluruh data pada halaman ini adalah contoh (mock). Tanggal "hari ini" dibekukan pada 18 Jan 2027.</p>
