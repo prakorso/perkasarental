@@ -40,3 +40,27 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
   if (msg.startsWith("invalid_")) throw new InquiryError("invalid", "Data tidak valid. Periksa kembali isianmu.");
   throw new InquiryError("network", "Permintaan gagal dikirim. Coba lagi.");
 }
+
+export interface DateRange { start: string; end: string }
+const rangeCache = new Map<string, Promise<DateRange[]>>();
+
+/** Rentang tanggal terisi suatu unit (publik, tanpa data pelanggan). Gagal/tanpa backend → kosong (tidak memblokir form). */
+export function getUnavailableRanges(vehicleId: string): Promise<DateRange[]> {
+  if (!backendConfigured || !UUID.test(vehicleId)) return Promise.resolve([]);
+  let p = rangeCache.get(vehicleId);
+  if (!p) {
+    p = fetch(`${URL_}/rest/v1/rpc/get_unavailable_ranges`, {
+      method: "POST", headers: { "Content-Type": "application/json", apikey: KEY!, Authorization: `Bearer ${KEY}` },
+      body: JSON.stringify({ p_vehicle: vehicleId }), signal: AbortSignal.timeout(4000),
+    }).then((r) => (r.ok ? r.json() : [])).then((j) => (Array.isArray(j) ? (j as DateRange[]) : [])).catch(() => []);
+    rangeCache.set(vehicleId, p);
+    setTimeout(() => rangeCache.delete(vehicleId), 60_000); // segarkan tiap menit
+  }
+  return p;
+}
+
+/** Apakah [start, end] (ISO, inklusif) beririsan dengan salah satu rentang terisi? */
+export function overlapsRanges(ranges: DateRange[], start: string, end: string): boolean {
+  if (!start || !end || end < start) return false;
+  return ranges.some((r) => r.start <= end && start <= r.end);
+}

@@ -255,3 +255,4 @@ h1 { font-weight: 800; }
 .vcard__noimg { display: grid; place-items: center; gap: 6px; align-content: center; width: 100%; aspect-ratio: 356 / 164; color: #8a8c90; font-size: .8rem; background: #efeff0; border-radius: 12px; }
 .catalog__empty { padding: 28px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); color: #3b3d40; text-align: center; }
 .vcard__img img.vcard__photo { -webkit-mask-image: none; mask-image: none; aspect-ratio: 356 / 164; object-fit: cover; border-radius: 12px; }
+.avail-warn { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #fff4e5; border: 1px solid #f3c98b; color: #6b4200; font-size: .85rem; }
