@@ -14,7 +14,7 @@ export interface Rental {
   address: string; distanceKm: number | null; deliveryFee: number | null; deliveryLocked: boolean;
   docsApproved: boolean; collateralRecorded: boolean;
   status: RentalStatus; source: "wa" | "website" | "form"; notes: string; createdAt: string;
-  requestedVehicle?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
+  requestedVehicle?: string; vehicleName?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
@@ -59,7 +59,7 @@ export function createRental(i: NewRental): { ok: true; rental: Rental; customer
 }
 
 export interface FormSubmission {
-  name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startAt: string; endAt: string;
+  name: string; whatsapp: string; vehicleId: string; requestedVehicle: string; service: Rental["service"]; startAt: string; endAt: string;
   dailyRate: number; driverRate: number; address: string; mapLink: string; notes: string; docs: { ktp: string; kk: string; sim: string }; ref?: string;
 }
 /** Dipanggil form customer. Di Fase 8 diganti RPC Supabase dengan tanda tangan yang sama. */
@@ -71,13 +71,13 @@ export function submitRentalForm(i: FormSubmission): { ok: true; rentalCode: str
   if (existing) {
     const c = state.customers.find((x) => x.id === existing.customerId);
     if (!c || c.whatsapp !== wa) return { ok: false, reason: "Nomor WhatsApp tidak cocok dengan permintaan awal." };
-    patchRental(existing.id, { service: i.service, startAt: i.startAt, endAt: i.endAt, dailyRate: i.dailyRate, driverRate: i.driverRate, address: i.address.trim(), mapLink: i.mapLink.trim() || undefined, notes: i.notes.trim(), docs: i.docs, termsAcceptedAt: nowLocal(), docReview: { ktp: "pending", kk: "pending", sim: "pending" }, docRejectReason: undefined, docsApproved: false }, existing.docs ? "Customer mengunggah ulang dokumen. Perlu review admin." : "Customer melengkapi form detail (alamat, KTP, KK, SIM). Perlu review admin.");
+    patchRental(existing.id, { vehicleId: i.vehicleId, vehicleName: i.requestedVehicle, requestedVehicle: i.requestedVehicle, service: i.service, startAt: i.startAt, endAt: i.endAt, dailyRate: i.dailyRate, driverRate: i.driverRate, address: i.address.trim(), mapLink: i.mapLink.trim() || undefined, notes: i.notes.trim(), docs: i.docs, termsAcceptedAt: nowLocal(), docReview: { ktp: "pending", kk: "pending", sim: "pending" }, docRejectReason: undefined, docsApproved: false }, existing.docs ? "Customer mengunggah ulang dokumen. Perlu review admin." : "Customer melengkapi form detail (alamat, KTP, KK, SIM). Perlu review admin.");
     return { ok: true, rentalCode: existing.code, customerCode: c.code, isNew: false };
   }
   let customer = findCustomerByPhone(i.whatsapp); const isNew = !customer;
   if (!customer) customer = { id: crypto.randomUUID(), code: nextCode("CUS", state.customers.map((c) => c.code)), name: i.name.trim(), whatsapp: wa, createdAt: nowLocal() };
   const rental: Rental = {
-    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: "", service: i.service,
+    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: i.vehicleId, vehicleName: i.requestedVehicle, service: i.service,
     startAt: i.startAt, endAt: i.endAt, dailyRate: i.dailyRate, driverRate: i.driverRate, address: i.address.trim(), distanceKm: null,
     deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "form",
     notes: i.notes.trim(), createdAt: nowLocal(), requestedVehicle: i.requestedVehicle, mapLink: i.mapLink.trim() || undefined, docs: i.docs, termsAcceptedAt: nowLocal(), docReview: { ktp: "pending", kk: "pending", sim: "pending" },
@@ -87,14 +87,14 @@ export function submitRentalForm(i: FormSubmission): { ok: true; rentalCode: str
   return { ok: true, rentalCode: rental.code, customerCode: customer.code, isNew };
 }
 
-export interface InquiryInput { name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startDate: string; startTime: string; endDate: string; dailyRate: number; driverRate: number; notes: string }
+export interface InquiryInput { name: string; whatsapp: string; vehicleId: string; requestedVehicle: string; service: Rental["service"]; startDate: string; startTime: string; endDate: string; dailyRate: number; driverRate: number; notes: string }
 /** Form permintaan singkat di homepage. Jam mulai dari customer; jam selesai = jam mulai. */
 export function createInquiry(i: InquiryInput): { code: string } | null {
   const wa = normalizePhone(i.whatsapp); if (!wa) return null;
   let customer = findCustomerByPhone(i.whatsapp);
   if (!customer) customer = { id: crypto.randomUUID(), code: nextCode("CUS", state.customers.map((c) => c.code)), name: i.name.trim(), whatsapp: wa, createdAt: nowLocal() };
   const rental: Rental = {
-    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: "", service: i.service,
+    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: i.vehicleId, vehicleName: i.requestedVehicle, service: i.service,
     startAt: `${i.startDate}T${i.startTime}`, endAt: `${i.endDate}T${i.startTime}`, dailyRate: i.dailyRate, driverRate: i.driverRate, address: "", distanceKm: null,
     deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "website",
     notes: i.notes.trim(), createdAt: nowLocal(), requestedVehicle: i.requestedVehicle, events: [{ at: nowLocal(), text: "Permintaan masuk dari form website." }],
@@ -104,10 +104,10 @@ export function createInquiry(i: InquiryInput): { code: string } | null {
 }
 
 /** Data awal untuk form detail dari kode permintaan (?ref=). Hanya yang belum punya dokumen. */
-export function prefillFromRef(code: string): { name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startAt: string; endAt: string; notes: string; rejectReason?: string } | null {
+export function prefillFromRef(code: string): { name: string; whatsapp: string; vehicleId: string; requestedVehicle: string; service: Rental["service"]; startAt: string; endAt: string; notes: string; rejectReason?: string } | null {
   const r = state.rentals.find((x) => x.code === code && (!x.docs || x.docRejectReason)); if (!r) return null;
   const c = state.customers.find((x) => x.id === r.customerId); if (!c) return null;
-  return { name: c.name, whatsapp: c.whatsapp, requestedVehicle: r.requestedVehicle ?? "", service: r.service, startAt: r.startAt, endAt: r.endAt, notes: r.notes, rejectReason: r.docRejectReason };
+  return { name: c.name, whatsapp: c.whatsapp, vehicleId: r.vehicleId, requestedVehicle: r.requestedVehicle ?? "", service: r.service, startAt: r.startAt, endAt: r.endAt, notes: r.notes, rejectReason: r.docRejectReason };
 }
 
 export function patchRental(id: string, patch: Partial<Rental>, event?: string) {

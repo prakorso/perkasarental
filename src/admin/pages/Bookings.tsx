@@ -39,7 +39,7 @@ export function Bookings() {
     const live: Row[] = rentals.map((r) => {
       const c = rcust.find((x) => x.id === r.customerId);
       return {
-        key: r.id, code: r.code, name: c?.name ?? "", wa: `${c?.code ?? ""} · ${c?.whatsapp ?? ""}`, unit: unitName(r.vehicleId), unitSub: r.requestedVehicle ? `Diminta: ${r.requestedVehicle}` : undefined,
+        key: r.id, code: r.code, name: c?.name ?? "", wa: `${c?.code ?? ""} · ${c?.whatsapp ?? ""}`, unit: unitName(r), unitSub: r.requestedVehicle && r.requestedVehicle !== unitName(r) ? `Diminta: ${r.requestedVehicle}` : undefined,
         start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDate(r.startAt.slice(0, 10))} ${r.startAt.slice(11)} – ${fmtDate(r.endAt.slice(0, 10))}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
         pay: <Badge>Bayar saat serah-terima</Badge>, status: <StatusBadge s={r.status} />, statusText: STATUS_LABEL[r.status], tab: tabOf(r.status), vehicleId: r.vehicleId,
         src: (

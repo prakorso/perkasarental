@@ -90,7 +90,7 @@ export function Button({ variant = "primary", icon, children, ...rest }: { varia
   return <button type="button" {...rest} className={`adm-btn adm-btn--${variant} ${rest.className ?? ""}`}>{icon && <Icon name={icon} size={17} stroke={1.9} />}{children}</button>;
 }
 
-export function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const id = useId();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -98,7 +98,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
   }, [onClose]);
   return (
     <div className="adm-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={id}>
+      <div className={`adm-modal${wide ? " adm-modal--wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id}>
         <header><h2 id={id}>{title}</h2><button type="button" onClick={onClose} aria-label="Tutup"><Icon name="close" size={20} /></button></header>
         <div className="adm-modal__body">{children}</div>
         {footer && <footer>{footer}</footer>}

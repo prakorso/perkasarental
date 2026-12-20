@@ -31,7 +31,7 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
     const { createInquiry } = await import("../admin/rentalStore");
     const { catalog } = await import("./catalog");
     const car = catalog.vehicles.find((x) => x.id === vehicleId);
-    const saved = createInquiry({ name: v.name, whatsapp: v.phone, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, startTime: v.startTime || "09:00", endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
+    const saved = createInquiry({ name: v.name, whatsapp: v.phone, vehicleId, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, startTime: v.startTime || "09:00", endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
     return { code: saved?.code ?? "DEMO", demo: true };
   }
   let res: Response;

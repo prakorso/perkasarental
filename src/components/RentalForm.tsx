@@ -22,7 +22,7 @@ export function RentalForm() {
   const ref = q.get("ref") ?? "";
   const pre = useMemo(() => (ref ? prefillFromRef(ref) : null), [ref]);
   const [v, setV] = useState({
-    name: pre?.name ?? "", wa: pre ? `0${pre.whatsapp.slice(2)}` : "", unit: pre ? (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "") : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
+    name: pre?.name ?? "", wa: pre ? `0${pre.whatsapp.slice(2)}` : "", unit: pre ? (catalog.vehicles.some((x) => x.id === pre.vehicleId) ? pre.vehicleId : (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "")) : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
     startDate: pre?.startAt.slice(0, 10) ?? "", startTime: pre?.startAt.slice(11) ?? "", endDate: pre?.endAt.slice(0, 10) ?? "", address: "", mapLink: "", notes: pre?.notes ?? "", agree: false,
   });
   const [files, setFiles] = useState<Record<DocKey, File | null>>({ ktp: null, kk: null, sim: null });
@@ -62,7 +62,7 @@ export function RentalForm() {
     e.preventDefault(); setSubmitted(true); setFail("");
     if (Object.keys(errors).length || Object.values(fileErr).some(Boolean)) return;
     const r = submitRentalForm({
-      name: v.name, whatsapp: v.wa, requestedVehicle: unit!.name, service: v.service, startAt, endAt,
+      name: v.name, whatsapp: v.wa, vehicleId: unit!.id, requestedVehicle: unit!.name, service: v.service, startAt, endAt,
       dailyRate: unit!.pricePerDay, driverRate: unit!.driverPerDay, address: v.address, mapLink: v.mapLink, notes: v.notes,
       docs: { ktp: files.ktp!.name, kk: files.kk!.name, sim: files.sim!.name }, ref: pre ? ref : undefined,
     });

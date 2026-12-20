@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Check, Field, Info, Modal, useToast, type Tone } from "./ui";
 import { vehicles } from "./mock";
+import { catalog } from "../lib/catalog";
 import { fmtRp } from "./mock";
 import { patchRental, transition, useRentalState, type Rental } from "./rentalStore";
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, fromMs, type RentalStatus } from "../lib/rental";
@@ -10,7 +11,7 @@ import { getDoc } from "../lib/docStore";
 const TONE: Partial<Record<RentalStatus, Tone>> = { new_inquiry: "blue", under_review: "amber", quoted: "gray", waiting_payment: "amber", confirmed: "green", docs_review: "amber", ready_for_handover: "blue", active: "green", overdue: "red", returned: "gray", completed: "gray", cancelled: "gray" };
 export const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
 export const fmtDT = (s: string) => s.replace("T", " ");
-export const unitName = (id: string) => vehicles.find((v) => v.id === id)?.name ?? "— Belum dipilih —";
+export const unitName = (r: Rental): string => r.vehicleName || vehicles.find((v) => v.id === r.vehicleId)?.name || "— Belum dipilih —";
 export const rentalTotal = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
 
 /** Salin pesan WA berisi link form detail (terisi otomatis dari permintaan). Mengembalikan teks notifikasi. */
@@ -28,6 +29,7 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
   const c = customers.find((x) => x.id === r.customerId);
   const [km, setKm] = useState(r.distanceKm?.toString() ?? "");
   const [retAt, setRetAt] = useState(fromMs(Date.now()));
+  const [changeUnit, setChangeUnit] = useState(false);
   const dq = deliveryQuote(km === "" ? null : Number(km));
   const idx = MAIN_FLOW.indexOf(r.status);
   const daily = r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0);
@@ -41,53 +43,89 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
     patchRental(r.id, { distanceKm: Number(km), deliveryFee: dq.fee, deliveryLocked: true }, `Ongkos antar dikunci: ${Number(km)} km = ${fmtRp(dq.fee)}.`);
   };
   const options = useMemo(() => TRANSITIONS[r.status].filter((s) => s !== "overdue"), [r.status]);
+  const days = billedDays(r.startAt, r.endAt);
+  const rent = rentalTotal(r);
+  const collateral = needsCollateral(r.startAt, r.endAt);
+  const running = r.status === "active" || r.status === "overdue";
+  const open = r.status !== "cancelled" && r.status !== "completed";
+  const ready: [string, boolean][] = [
+    ["Dokumen disetujui", r.docsApproved],
+    ...(r.address ? [["Jarak dan ongkos antar terkunci", r.deliveryLocked] as [string, boolean]] : []),
+    ...(collateral ? [["Jaminan motor dicatat (sewa lebih dari 3 hari)", r.collateralRecorded] as [string, boolean]] : []),
+    ["Verifikasi serah-terima (wajah cocok KTP asli, dokumen asli)", !!r.handoverVerified],
+  ];
   return (
-    <Modal title={`${r.code} · ${c?.name ?? ""}`} onClose={onClose} footer={<><span style={{ flex: 1 }} /><Button variant="outline" onClick={onClose}>Tutup</Button></>}>
+    <Modal wide title={`${r.code} · ${c?.name ?? ""}`} onClose={onClose} footer={
+      <>
+        <div className="adm-inline">
+          {options.map((s) => {
+            const ok = canTransition(r, s, rentals, s === "returned" ? retAt : undefined);
+            return <Button key={s} variant={s === "cancelled" ? "ghost" : "primary"} onClick={() => go(s)} title={ok.ok ? "" : ok.reason}>{s === "cancelled" ? "Batalkan" : s === "active" ? "Submit: mulai sewa" : s === "returned" ? "Submit: unit kembali" : `→ ${STATUS_LABEL[s]}`}</Button>;
+          })}
+        </div>
+        <Button variant="outline" onClick={onClose}>Tutup</Button>
+      </>}>
       <ol className="adm-steps">
         {MAIN_FLOW.map((s, i) => <li key={s} className={r.status !== "cancelled" && i < idx ? "is-done" : i === idx ? "is-now" : ""}><span>{r.status !== "cancelled" && i < idx ? <Icon name="check" size={14} stroke={2.4} /> : i + 1}</span>{STATUS_LABEL[s]}</li>)}
       </ol>
-      <p className="adm-note"><StatusBadge s={r.status} /> {c?.code} · {c?.whatsapp} · {unitName(r.vehicleId)} · {fmtDT(r.startAt)} s/d {fmtDT(r.endAt)} ({billedDays(r.startAt, r.endAt)} hari) · {fmtRp(rentalTotal(r) + (r.deliveryFee ?? 0))}</p>
 
-      {(r.docs || r.address) && (
-        <div className="adm-note" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
-          {r.address && <span>Alamat antar: {r.address}{r.mapLink && <> · <a className="adm-link" href={r.mapLink} target="_blank" rel="noreferrer">Buka peta</a></>}</span>}
-          {r.docs && <span>Dokumen dari form: KTP ({r.docs.ktp}), KK ({r.docs.kk}), SIM ({r.docs.sim})</span>}
-          {r.termsAcceptedAt && <span>Persetujuan S&amp;K dan data pribadi: {fmtDT(r.termsAcceptedAt)}</span>}
-        </div>
-      )}
-      <div className="adm-formgrid">
-        <Field label="Unit"><select value={r.vehicleId} disabled={BLOCKING.includes(r.status)} onChange={(e) => patchRental(r.id, { vehicleId: e.target.value }, "Unit diubah.")}><option value="">— Pilih unit —</option>{vehicles.filter((x) => x.status !== "Inactive").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
-        {r.address && (
-          <Field label="Jarak final (km)" hint={`Alamat: ${r.address}`}><div style={{ display: "flex", gap: 8 }}><input type="number" min={0} step="0.1" value={km} disabled={r.deliveryLocked} onChange={(e) => setKm(e.target.value)} />{!r.deliveryLocked && <Button variant="outline" onClick={lock}>Kunci</Button>}</div></Field>
-        )}
-        {r.address && r.deliveryLocked && <p className="adm-margin is-good" style={{ gridColumn: "1 / -1" }}>Ongkos antar terkunci: {fmtRp(r.deliveryFee ?? 0)} ({r.distanceKm} km) <Button variant="ghost" onClick={() => patchRental(r.id, { deliveryLocked: false }, "Kunci ongkos dibuka.")}>Buka</Button></p>}
-        {r.docs ? <DocsReview r={r} name={c?.name ?? ""} /> : <Check full label="Dokumen customer disetujui" hint="Booking tanpa form detail (input manual)." checked={r.docsApproved} onChange={(v) => patchRental(r.id, { docsApproved: v }, v ? "Dokumen ditandai disetujui." : "Persetujuan dokumen dicabut.")} />}
-        {r.status === "ready_for_handover" && <Check full label="Verifikasi serah-terima selesai" hint="Wajah customer cocok dengan KTP asli, dan KTP/SIM asli sudah diperiksa langsung." checked={!!r.handoverVerified} onChange={(v) => patchRental(r.id, { handoverVerified: v }, v ? "Verifikasi serah-terima dicentang." : "Verifikasi serah-terima dicabut.")} />}
-        {needsCollateral(r.startAt, r.endAt) && <Check full label="Jaminan motor dicatat" hint="Sewa lebih dari 3 hari. Placeholder: nanti diganti form jaminan (Fase 5)." checked={r.collateralRecorded} onChange={(v) => patchRental(r.id, { collateralRecorded: v }, v ? "Jaminan motor dicatat." : "Catatan jaminan dicabut.")} />}
-        {(r.status === "active" || r.status === "overdue") && (
-          <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} onChange={(e) => setRetAt(e.target.value)} /></Field>
-        )}
-        {(r.status === "active" || r.status === "overdue" || r.returnedAt) && <p className={`adm-margin ${late > 0 ? "is-bad" : "is-good"}`} style={{ gridColumn: "1 / -1" }}>{late > 0 ? `Denda keterlambatan: ${fmtRp(late)}` : "Tidak ada denda."}</p>}
-      </div>
+      <dl className="adm-sum">
+        <div><dt>Customer</dt><dd>{c?.name} · {c?.code}</dd></div>
+        <div><dt>WhatsApp</dt><dd><a className="adm-link" href={`https://wa.me/${c?.whatsapp}`} target="_blank" rel="noreferrer">{c?.whatsapp}</a></dd></div>
+        <div><dt>Unit</dt><dd>{unitName(r)} {open && !BLOCKING.includes(r.status) && <Button variant="ghost" onClick={() => setChangeUnit((x) => !x)}>{changeUnit ? "Batal" : "Ganti"}</Button>}
+          {changeUnit && <select aria-label="Ganti unit" value={r.vehicleId} onChange={(e) => { const v = catalog.vehicles.find((x) => x.id === e.target.value); patchRental(r.id, { vehicleId: e.target.value, vehicleName: v?.name, dailyRate: v?.pricePerDay ?? r.dailyRate, driverRate: v?.driverPerDay ?? r.driverRate }, `Unit diganti ke ${v?.name}.`); setChangeUnit(false); }}>{catalog.vehicles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</dd></div>
+        <div><dt>Layanan</dt><dd>{r.service === "with_driver" ? "Dengan sopir" : "Self-drive"}</dd></div>
+        <div><dt>Jadwal</dt><dd>{fmtDT(r.startAt)} → {fmtDT(r.endAt)} ({days} hari)</dd></div>
+        <div><dt>Estimasi biaya</dt><dd>{fmtRp(rent)}{r.deliveryFee ? ` + ongkos antar ${fmtRp(r.deliveryFee)}` : ""} = <strong>{fmtRp(rent + (r.deliveryFee ?? 0))}</strong> <small className="adm-sub">Bayar saat serah-terima</small></dd></div>
+        {r.termsAcceptedAt && <div className="adm-sum--full"><dt>Persetujuan</dt><dd>S&amp;K dan data pribadi disetujui {fmtDT(r.termsAcceptedAt)}</dd></div>}
+      </dl>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "8px 0 14px" }}>
-        {options.map((s) => {
-          const ok = canTransition(r, s, rentals, s === "returned" ? retAt : undefined);
-          return <Button key={s} variant={s === "cancelled" ? "ghost" : "primary"} onClick={() => go(s)} title={ok.ok ? "" : ok.reason}>{s === "cancelled" ? "Batalkan" : s === "active" ? "Submit: mulai sewa" : s === "returned" ? "Submit: unit kembali" : `→ ${STATUS_LABEL[s]}`}</Button>;
-        })}
-      </div>
-      {!r.docs && r.status !== "cancelled" && r.status !== "completed" && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "link"))}>Salin link</Button>
-          <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "pesan"))}>Salin pesan WA</Button>
-          <Button variant="outline" onClick={() => window.open(detailLink(r), "_blank")}>Buka form</Button>
-        </div>
+      {r.address && (
+        <section className="adm-sec">
+          <h3>Pengantaran</h3>
+          <p style={{ margin: "0 0 10px", fontSize: ".88rem" }}>{r.address}{r.mapLink && <> · <a className="adm-link" href={r.mapLink} target="_blank" rel="noreferrer">Buka peta</a></>}</p>
+          {r.deliveryLocked ? (
+            <p className="adm-margin is-good" style={{ margin: 0 }}>Terkunci: {r.distanceKm} km → ongkos {r.deliveryFee ? fmtRp(r.deliveryFee) : "gratis"} <Button variant="ghost" onClick={() => patchRental(r.id, { deliveryLocked: false }, "Kunci ongkos dibuka.")}>Buka kunci</Button></p>
+          ) : (
+            <div className="adm-inline"><label>Jarak final (km) <Info text="Cek jarak dari lokasi unit ke alamat di peta. Di atas 20 km dihitung manual." /></label><input type="number" min={0} step="0.1" value={km} onChange={(e) => setKm(e.target.value)} aria-label="Jarak final km" /><Button variant="outline" onClick={lock}>Kunci</Button>{dq.ok && km !== "" && <span className="adm-sub">Ongkos: {dq.fee ? fmtRp(dq.fee) : "gratis"}</span>}</div>
+          )}
+        </section>
       )}
-      <ul className="adm-timeline">{[...r.events].reverse().map((e, i) => <li key={i}><time>{fmtDT(e.at)}</time>{e.text}</li>)}</ul>
+
+      <section className="adm-sec"><h3>Dokumen</h3>
+        {r.docs ? <DocsReview r={r} name={c?.name ?? ""} /> : <Check label="Dokumen customer disetujui" hint="Booking tanpa form detail." checked={r.docsApproved} onChange={(v) => patchRental(r.id, { docsApproved: v }, v ? "Dokumen ditandai disetujui." : "Persetujuan dokumen dicabut.")} />}
+        {!r.docs && open && (
+          <div className="adm-inline">
+            <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "link"))}>Salin link</Button>
+            <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? "", "pesan"))}>Salin pesan WA</Button>
+            <Button variant="outline" onClick={() => window.open(detailLink(r), "_blank")}>Buka form</Button>
+          </div>
+        )}
+      </section>
+
+      {open && !running && (
+        <section className="adm-sec"><h3>Syarat sebelum serah-terima</h3>
+          <ul className="adm-ready">{ready.map(([t, ok]) => <li key={t} className={ok ? "is-ok" : ""}><span className="dot">✓</span>{t}</li>)}</ul>
+          <div style={{ marginTop: 10 }}>
+            {collateral && <Check label="Jaminan motor dicatat" checked={r.collateralRecorded} hint="Placeholder: diganti form jaminan di Fase 5." onChange={(v) => patchRental(r.id, { collateralRecorded: v }, v ? "Jaminan motor dicatat." : "Catatan jaminan dicabut.")} />}
+            {r.status === "ready_for_handover" && <Check label="Verifikasi serah-terima selesai" hint="Wajah customer cocok dengan KTP asli, dan KTP/SIM asli diperiksa langsung." checked={!!r.handoverVerified} onChange={(v) => patchRental(r.id, { handoverVerified: v }, v ? "Verifikasi serah-terima dicentang." : "Verifikasi serah-terima dicabut.")} />}
+          </div>
+        </section>
+      )}
+
+      {(running || r.returnedAt) && (
+        <section className="adm-sec"><h3>Pengembalian</h3>
+          {running && <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} onChange={(e) => setRetAt(e.target.value)} /></Field>}
+          <p className={`adm-margin ${late > 0 ? "is-bad" : "is-good"}`} style={{ margin: 0 }}>{late > 0 ? `Denda keterlambatan: ${fmtRp(late)}` : "Tidak ada denda."}</p>
+        </section>
+      )}
+
+      <details className="adm-sec adm-hist"><summary>Riwayat ({r.events.length})</summary>
+        <ul className="adm-timeline">{[...r.events].reverse().map((e, i) => <li key={i}><time>{fmtDT(e.at)}</time>{e.text}</li>)}</ul>
+      </details>
     </Modal>
   );
 }
-
 
 const DOC_LABEL = { ktp: "KTP", kk: "Kartu Keluarga", sim: "SIM" } as const;
 type DocKind = keyof typeof DOC_LABEL;
