@@ -141,3 +141,7 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Kunci `ignore` dihapus atas permintaan Owner. Syarat: `VITE_RENTAL_FLOW=db` dipasang di Netlify, sehingga form homepage menyimpan inquiry ke Supabase (jalur lama), bukan ke browser pengunjung.
 - Auto publishing Netlify tetap berhenti: deploy dibangun lalu dicek di URL preview sebelum "Publish deploy".
 - Alur v2 (dokumen, jaminan, tanda tangan, antrian WA) dan `/form-sewa` belum tersambung ke database sampai Fase 8.
+
+## DL-84 — Reset kata sandi Owner
+- Tautan reset dari Supabase membawa pengguna ke "Site URL" di Supabase (default localhost:3000). Site URL & Redirect URLs harus diisi URL situs asli.
+- Login admin kini punya "Lupa kata sandi?" (kirim tautan ke email) dan layar "Atur kata sandi baru" (min 10 karakter) saat tautan dibuka. Kata sandi tidak pernah lewat Claude.
