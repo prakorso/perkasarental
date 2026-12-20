@@ -76,3 +76,15 @@ describe("docStorage", () => {
     expect(docFileError({ type: "image/png", size: 0 })).toMatch(/kosong/);
   });
 });
+
+import { mapFormError } from "./rentalFormApi";
+describe("rentalFormApi", () => {
+  it("memetakan galat database ke pesan ramah", () => {
+    expect(mapFormError("form_closed").code).toBe("closed");
+    expect(mapFormError("invalid_token").code).toBe("closed");
+    expect(mapFormError("rate_limited").code).toBe("rate_limited");
+    expect(mapFormError("invalid_phone").code).toBe("invalid");
+    expect(mapFormError("doc_missing").code).toBe("invalid");
+    expect(mapFormError("???").code).toBe("network");
+  });
+});

@@ -159,3 +159,10 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Diuji di SQL sebagai peran anon: unggah valid lolos; token salah, nama file aneh, bucket lain ditolak; anon tidak bisa membaca. Diuji lewat HTTP: token salah ditolak (403), daftar file anon kosong. Unggah sukses lewat HTTP belum diuji end-to-end agar tidak meninggalkan file uji (file di storage tidak bisa dihapus lewat SQL).
 - Kode klien: `src/lib/docStorage.ts` (aturan nama sama dengan database, diuji) dan `src/admin/docAccess.ts`. Belum dipakai UI sampai 8d.
 - Kebijakan lama simpan dokumen masih belum diputuskan.
+
+## DL-87 — Fase 8c: pintu publik form customer (DITERAPKAN)
+- RPC `get_rental_form(token)`, `submit_rental_form(...)`, `attach_rental_docs(token, docs)`; anon tetap tanpa akses tabel. Akses lewat token acak, bukan kode booking.
+- Urutan klien: (1) kirim data → dapat token, (2) unggah KTP/KK/SIM ke folder token, (3) lampirkan path ke booking (server memeriksa file benar-benar ada, milik token ini, dan lengkap 3 jenis).
+- Jadwal & unit hanya bisa diubah customer selama status inquiry/under_review/quoted; setelah itu hanya alamat/peta/catatan/dokumen. Form tertutup setelah dokumen disetujui atau booking mulai berjalan.
+- Diuji sebagai peran anon (di-rollback): booking baru, ambil data, lampir tanpa file ditolak, lampir dengan file lolos, path milik token lain ditolak, token salah ditolak, tanpa persetujuan ditolak, sewa 0 hari ditolak, anon tidak bisa membaca tabel, token acak → null.
+- Klien: `src/lib/rentalFormApi.ts` (belum dipakai UI sampai 8d). Catatan: tanda `RN-xxxx` di UI lokal akan menjadi `BK-xxxx` saat mode database.
