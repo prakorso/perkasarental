@@ -4,6 +4,7 @@ import { ToastProvider } from "./ui";
 import { useLocation, Link } from "./router";
 import { Dashboard } from "./pages/Dashboard";
 import { Bookings, BookingDetail } from "./pages/Bookings";
+import { RentalFlow } from "./pages/RentalFlow";
 import { CalendarPage } from "./pages/CalendarPage";
 import { Inventory, VehicleDetail, VehicleForm } from "./pages/Inventory";
 import { LiveInventory } from "./LiveInventory";
@@ -23,6 +24,7 @@ function Route() {
   const [a, b, c] = p;
   if (!a) return <Dashboard />;
   if (a === "booking") return b ? <BookingDetail id={b} /> : <Bookings />;
+  if (a === "booking-wa") return <RentalFlow />;
   if (a === "kalender") return <CalendarPage />;
   if (a === "unit" && backendConfigured) return <LiveInventory />;
   if (a === "unit") return !b ? <Inventory /> : b === "baru" ? <VehicleForm /> : c === "edit" ? <VehicleForm id={b} /> : <VehicleDetail id={b} />;

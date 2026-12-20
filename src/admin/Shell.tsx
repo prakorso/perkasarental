@@ -12,6 +12,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Beranda", items: [{ to: "/admin", label: "Dashboard", icon: "home" }] },
   { group: "Operasional", items: [
     { to: "/admin/booking", label: "Inquiry & Booking", icon: "inbox", badge: unread },
+    { to: "/admin/booking-wa", label: "Booking WhatsApp", icon: "inbox" },
     { to: "/admin/kalender", label: "Kalender Unit", icon: "calendar" },
     { to: "/admin/unit", label: "Unit & Inventory", icon: "boxes" },
     { to: "/admin/pelanggan", label: "Pelanggan", icon: "users" },

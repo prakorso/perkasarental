@@ -1,0 +1,78 @@
+import { useSyncExternalStore } from "react";
+import { billedDays, addMinutes, canTransition, fromMs, nextCode, STATUS_LABEL, type RentalStatus } from "../lib/rental";
+import { normalizePhone } from "../lib/format";
+
+/**
+ * Penyimpanan LOKAL (localStorage di browser ini) untuk prototipe alur v2.
+ * Antarmuka (fungsi di bawah) sengaja dibuat setipe dengan yang nanti dipakai Supabase,
+ * sehingga layar tidak perlu diubah saat database dipasang (Fase 8).
+ */
+export interface RCustomer { id: string; code: string; name: string; whatsapp: string; createdAt: string }
+export interface Rental {
+  id: string; code: string; customerId: string; vehicleId: string; service: "self_drive" | "with_driver";
+  startAt: string; endAt: string; dailyRate: number; driverRate: number;
+  address: string; distanceKm: number | null; deliveryFee: number | null; deliveryLocked: boolean;
+  docsApproved: boolean; collateralRecorded: boolean;
+  status: RentalStatus; source: "wa" | "website"; notes: string; createdAt: string;
+  startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
+}
+interface State { customers: RCustomer[]; rentals: Rental[] }
+
+const KEY = "perkasa.rentalflow.v1";
+const nowLocal = () => fromMs(Date.now());
+let state: State = load();
+const subs = new Set<() => void>();
+
+function load(): State {
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as State; } catch { /* abaikan */ }
+  return { customers: [], rentals: [] };
+}
+function commit(next: State) { state = next; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* penuh/diblokir */ } subs.forEach((f) => f()); }
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const useRentalState = (): State => useSyncExternalStore(subscribe, () => state);
+
+export const findCustomerByPhone = (phone: string): RCustomer | undefined => {
+  const n = normalizePhone(phone); return n ? state.customers.find((c) => c.whatsapp === n) : undefined;
+};
+
+export interface NewRental {
+  name: string; whatsapp: string; vehicleId: string; service: Rental["service"]; startAt: string; endAt: string;
+  dailyRate: number; driverRate: number; address: string; distanceKm: number | null; notes: string;
+}
+export function createRental(i: NewRental): { ok: true; rental: Rental; customer: RCustomer; isNew: boolean } | { ok: false; reason: string } {
+  const wa = normalizePhone(i.whatsapp);
+  if (!wa) return { ok: false, reason: "Nomor WhatsApp tidak valid." };
+  if (i.name.trim().length < 2) return { ok: false, reason: "Isi nama customer." };
+  if (billedDays(i.startAt, i.endAt) < 1) return { ok: false, reason: "Jam selesai harus setelah jam mulai." };
+  let customer = findCustomerByPhone(i.whatsapp); const isNew = !customer;
+  if (!customer) customer = { id: crypto.randomUUID(), code: nextCode("CUS", state.customers.map((c) => c.code)), name: i.name.trim(), whatsapp: wa, createdAt: nowLocal() };
+  const rental: Rental = {
+    id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: i.vehicleId, service: i.service,
+    startAt: i.startAt, endAt: i.endAt, dailyRate: i.dailyRate, driverRate: i.driverRate, address: i.address.trim(), distanceKm: i.distanceKm,
+    deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "wa",
+    notes: i.notes.trim(), createdAt: nowLocal(), events: [{ at: nowLocal(), text: "Booking dibuat admin dari chat WhatsApp." }],
+  };
+  commit({ customers: isNew ? [...state.customers, customer] : state.customers, rentals: [rental, ...state.rentals] });
+  return { ok: true, rental, customer, isNew };
+}
+
+export function patchRental(id: string, patch: Partial<Rental>, event?: string) {
+  commit({ ...state, rentals: state.rentals.map((r) => (r.id === id ? { ...r, ...patch, events: event ? [...r.events, { at: nowLocal(), text: event }] : r.events } : r)) });
+}
+
+export function transition(id: string, next: RentalStatus, returnedAt?: string): { ok: true } | { ok: false; reason: string } {
+  const r = state.rentals.find((x) => x.id === id); if (!r) return { ok: false, reason: "Booking tidak ditemukan." };
+  const g = canTransition(r, next, state.rentals, returnedAt);
+  if (!g.ok) return g;
+  const patch: Partial<Rental> = { status: next };
+  if (next === "active") {
+    // waktu mulai = saat admin menekan Submit; selesai = mulai + durasi yang disepakati
+    const dur = Math.round((Date.parse(r.endAt + ":00+07:00") - Date.parse(r.startAt + ":00+07:00")) / 60000);
+    patch.startedAt = nowLocal(); patch.startAt = patch.startedAt; patch.endAt = addMinutes(patch.startedAt, dur);
+  }
+  if (next === "returned") patch.returnedAt = returnedAt;
+  patchRental(id, patch, `Status → ${STATUS_LABEL[next]}${next === "active" ? " (sewa dimulai, jam selesai dihitung ulang)" : ""}.`);
+  return { ok: true };
+}
+
+export function resetRentalDemo() { commit({ customers: [], rentals: [] }); }

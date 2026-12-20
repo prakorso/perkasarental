@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { addMinutes, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, nextCode, overlaps, type RentalLike } from "./rental";
+
+describe("billedDays (24 jam sejak jam mulai)", () => {
+  it("48 jam = 2", () => expect(billedDays("2030-01-10T09:00", "2030-01-12T09:00")).toBe(2));
+  it("25 jam = 2", () => expect(billedDays("2030-01-10T09:00", "2030-01-11T10:00")).toBe(2));
+  it("1 jam = 1", () => expect(billedDays("2030-01-10T09:00", "2030-01-10T10:00")).toBe(1));
+  it("selesai ≤ mulai = 0", () => expect(billedDays("2030-01-10T09:00", "2030-01-10T09:00")).toBe(0));
+  it("jaminan hanya >3 hari", () => {
+    expect(needsCollateral("2030-01-10T09:00", "2030-01-13T09:00")).toBe(false);
+    expect(needsCollateral("2030-01-10T09:00", "2030-01-13T09:30")).toBe(true);
+  });
+});
+describe("ongkos antar", () => {
+  it("batas persis", () => {
+    expect(deliveryQuote(5)).toEqual({ ok: true, fee: 0 });
+    expect(deliveryQuote(5.1)).toEqual({ ok: true, fee: 50000 });
+    expect(deliveryQuote(10)).toEqual({ ok: true, fee: 50000 });
+    expect(deliveryQuote(10.1)).toEqual({ ok: true, fee: 100000 });
+    expect(deliveryQuote(20)).toEqual({ ok: true, fee: 100000 });
+  });
+  it(">20 km ditolak, input salah ditolak", () => {
+    expect(deliveryQuote(20.1)).toEqual({ ok: false, reason: "too_far" });
+    expect(deliveryQuote(null)).toEqual({ ok: false, reason: "invalid" });
+    expect(deliveryQuote(-1)).toEqual({ ok: false, reason: "invalid" });
+  });
+});
+describe("denda", () => {
+  const end = "2030-01-10T09:00";
+  it("dalam toleransi = 0", () => expect(lateFee(end, addMinutes(end, 30), 500000)).toBe(0));
+  it("45 menit = 1 jam", () => expect(lateFee(end, addMinutes(end, 45), 500000)).toBe(50000));
+  it("3j10m = 4 jam", () => expect(lateFee(end, addMinutes(end, 190), 500000)).toBe(200000));
+  it("6 jam = 1 hari", () => expect(lateFee(end, addMinutes(end, 360), 500000)).toBe(500000));
+  it("26 jam = 1 hari + 2 jam", () => expect(lateFee(end, addMinutes(end, 1560), 500000)).toBe(600000));
+  it("lebih awal = 0", () => expect(lateFee(end, addMinutes(end, -60), 500000)).toBe(0));
+});
+describe("kode & jadwal", () => {
+  it("kode berikutnya", () => {
+    expect(nextCode("CUS", [])).toBe("CUS-0001");
+    expect(nextCode("CUS", ["CUS-0001", "CUS-0007", "X-9"])).toBe("CUS-0008");
+  });
+  it("jeda 2 jam antar-sewa", () => {
+    const a = { startAt: "2030-01-10T09:00", endAt: "2030-01-11T09:00" };
+    expect(overlaps(a, { startAt: "2030-01-11T10:30", endAt: "2030-01-12T09:00" })).toBe(true);
+    expect(overlaps(a, { startAt: "2030-01-11T11:00", endAt: "2030-01-12T09:00" })).toBe(false);
+  });
+});
+describe("guard transisi", () => {
+  const base: RentalLike = { id: "a", vehicleId: "v1", startAt: "2030-01-10T09:00", endAt: "2030-01-11T09:00", status: "quoted", address: "", deliveryLocked: false, docsApproved: false, collateralRecorded: false };
+  it("tolak lompat status", () => expect(canTransition(base, "active", [base]).ok).toBe(false));
+  it("hold butuh unit", () => expect(canTransition({ ...base, vehicleId: "" }, "waiting_payment", []).ok).toBe(false));
+  it("hold ditolak bila bentrok", () => {
+    const other = { ...base, id: "b", status: "confirmed" as const };
+    expect(canTransition(base, "waiting_payment", [base, other]).ok).toBe(false);
+  });
+  it("serah-terima butuh dokumen, ongkos terkunci, jaminan", () => {
+    const r = { ...base, status: "docs_review" as const, address: "Jl. A" };
+    expect(canTransition(r, "ready_for_handover", [r]).ok).toBe(false);
+    const r2 = { ...r, docsApproved: true };
+    expect(canTransition(r2, "ready_for_handover", [r2]).ok).toBe(false);
+    const r3 = { ...r2, deliveryLocked: true };
+    expect(canTransition(r3, "ready_for_handover", [r3]).ok).toBe(true);
+    const long = { ...r3, endAt: "2030-01-15T09:00" };
+    expect(canTransition(long, "ready_for_handover", [long]).ok).toBe(false);
+  });
+  it("returned butuh waktu kembali", () => {
+    const r = { ...base, status: "active" as const };
+    expect(canTransition(r, "returned", [r]).ok).toBe(false);
+    expect(canTransition(r, "returned", [r], "2030-01-11T10:00").ok).toBe(true);
+  });
+});
