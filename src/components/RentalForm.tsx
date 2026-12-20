@@ -6,6 +6,7 @@ import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
 import { saveDoc } from "../lib/docStore";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
+import { termsSections } from "../lib/agreement";
 import { TimeField } from "./TimeField";
 
 type Service = "self_drive" | "with_driver";
@@ -25,6 +26,7 @@ export function RentalForm() {
     name: pre?.name ?? "", wa: pre ? `0${pre.whatsapp.slice(2)}` : "", unit: pre ? (catalog.vehicles.some((x) => x.id === pre.vehicleId) ? pre.vehicleId : (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "")) : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
     startDate: pre?.startAt.slice(0, 10) ?? "", startTime: pre?.startAt.slice(11) ?? "", endDate: pre?.endAt.slice(0, 10) ?? "", address: "", mapLink: "", notes: pre?.notes ?? "", agree: false,
   });
+  const [showTerms, setShowTerms] = useState(false);
   const [files, setFiles] = useState<Record<DocKey, File | null>>({ ktp: null, kk: null, sim: null });
   const [fileErr, setFileErr] = useState<Partial<Record<DocKey, string>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -152,7 +154,17 @@ export function RentalForm() {
                 </ul>
               ) : <p className="rform__hint">Pilih unit dan jadwal untuk melihat estimasi.</p>}
               <p className="rform__hint">Harga di atas estimasi. Total final dikonfirmasi admin sebelum unit diantar. Keterlambatan lebih dari 30 menit dikenakan denda sesuai syarat dan ketentuan.</p>
-              <label className="rform__agree"><input type="checkbox" checked={v.agree} onChange={(e) => set("agree", e.target.checked)} /> Saya menyetujui syarat dan ketentuan sewa serta pemrosesan data pribadi saya untuk keperluan verifikasi.</label>{err("agree")}
+              <label className="rform__agree"><input type="checkbox" checked={v.agree} onChange={(e) => set("agree", e.target.checked)} /> Saya menyetujui <button type="button" className="rform__link" onClick={(e) => { e.preventDefault(); setShowTerms(true); }}>syarat dan ketentuan sewa</button> serta pemrosesan data pribadi saya untuk keperluan verifikasi.</label>{err("agree")}
+              {showTerms && (
+                <div className="rform__terms" role="dialog" aria-modal="true" aria-label="Syarat dan ketentuan" onClick={() => setShowTerms(false)}>
+                  <div className="rform__terms-box" onClick={(e) => e.stopPropagation()}>
+                    <h3>Syarat dan ketentuan sewa</h3>
+                    <p className="rform__warn">Draf, belum direview pihak hukum.</p>
+                    {termsSections().map((s) => <section key={s.title}><h4>{s.title}</h4>{s.paragraphs.map((x, i) => <p key={i}>{x}</p>)}</section>)}
+                    <button type="button" className="btn btn--primary" onClick={() => setShowTerms(false)}>Tutup</button>
+                  </div>
+                </div>
+              )}
               {fail && <p className="field__error" role="alert">{fail}</p>}
               <button type="submit" className="btn btn--primary rform__submit">Kirim Form</button>
             </section>

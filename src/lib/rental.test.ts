@@ -71,13 +71,30 @@ describe("guard transisi", () => {
     expect(canTransition(long, "ready_for_handover", [long]).ok).toBe(false);
   });
   it("mulai sewa butuh verifikasi serah-terima", () => {
-    const r = { ...base, status: "ready_for_handover" as const, docsApproved: true, handoverVerified: false };
+    const r = { ...base, status: "ready_for_handover" as const, docsApproved: true, handoverVerified: false, agreementSigned: true };
     expect(canTransition(r, "active", [r]).ok).toBe(false);
     expect(canTransition({ ...r, handoverVerified: true }, "active", [r]).ok).toBe(true);
+    expect(canTransition({ ...r, handoverVerified: true, agreementSigned: false }, "active", [r]).ok).toBe(false);
   });
   it("returned butuh waktu kembali", () => {
     const r = { ...base, status: "active" as const };
     expect(canTransition(r, "returned", [r]).ok).toBe(false);
     expect(canTransition(r, "returned", [r], "2030-01-11T10:00").ok).toBe(true);
   });
+});
+
+import { agreementText, agreementSections, AGREEMENT_VERSION } from "./agreement";
+describe("surat pernyataan", () => {
+  const i = { code: "RN-0001", customerName: "Agus Salim", customerCode: "CUS-0001", whatsapp: "6281255550001", unitName: "Toyota Innova", service: "self_drive" as const, startAt: "2030-01-10T09:00", endAt: "2030-01-12T09:00", dailyRate: 750000, driverRate: 350000, address: "Jl. Mawar 1", distanceKm: 7, deliveryFee: 50000 };
+  it("memuat data penyewa, angka sewa, dan aturan denda", () => {
+    const t = agreementText(i);
+    expect(t).toContain("Agus Salim"); expect(t).toContain("RN-0001"); expect(t).toContain("2 hari");
+    expect(t).toContain("30 menit"); expect(t).toContain("10%"); expect(t).toContain("6 jam");
+    expect(t).toContain("Rp 1.500.000"); expect(t).toContain("Rp 50.000");
+  });
+  it("jaminan hanya wajib untuk sewa > 3 hari", () => {
+    expect(agreementText(i)).toContain("tidak diwajibkan");
+    expect(agreementText({ ...i, endAt: "2030-01-15T09:00" })).toContain("WAJIB diserahkan");
+  });
+  it("versi tercatat", () => { expect(AGREEMENT_VERSION).toBeTruthy(); expect(agreementSections(i).length).toBeGreaterThan(5); });
 });

@@ -94,3 +94,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-72 | `bookings.start_time` + parameter `p_start_time` pada `submit_inquiry` (migrasi 20261220000005, sudah diterapkan). | Jam mulai tersimpan dari form website. |
 | DL-73 | Selama alur sewa v2 masih prototipe, inquiry website dan daftar Inquiry & Booking memakai penyimpanan lokal walau Supabase terpasang (unit, pengaturan tetap dari database). Saklar `VITE_RENTAL_FLOW=db` mengaktifkan jalur database lama; dinyalakan setelah Fase 8. | Menghindari dua daftar berbeda (kartu "data langsung" vs daftar tab). |
 | DL-74 | Review dokumen (KTP/KK/SIM) per dokumen: Sesuai / Tidak sesuai; semua Sesuai ⇒ dokumen disetujui otomatis. "Tidak sesuai" ⇒ admin menulis alasan dan meminta unggah ulang lewat link yang sama (record tetap satu). Mulai sewa (Aktif) wajib centang verifikasi serah-terima (wajah cocok KTP asli, dokumen asli diperiksa). | Fase 3. Prototipe menyimpan file di IndexedDB browser; Fase 8 memakai bucket privat + link berumur pendek. |
+
+## DL-75 — Surat pernyataan: draf, tanda tangan layar, syarat mulai sewa (Fase 4)
+- Teks surat & T&C (`src/lib/agreement.ts`) adalah **DRAF versi `draf-0.1`, belum direview hukum**; angka (toleransi, denda, jaminan, ongkos antar) diambil dari konstanta aturan, bukan diketik ulang.
+- Tanda tangan digambar di layar (canvas) saat serah-terima; yang disimpan: gambar, versi teks, SHA-256 isi surat, waktu (WIB), user-agent. Kekuatan hukum tanda tangan elektronik **perlu verifikasi**.
+- Status Aktif (mulai sewa) kini mensyaratkan surat sudah ditandatangani. Cetak/simpan PDF lewat dialog cetak browser (tanpa dependensi baru).
+- Customer dapat membaca T&C dari form detail sebelum menyetujui.

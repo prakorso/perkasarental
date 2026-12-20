@@ -1,9 +1,10 @@
+import { AgreementModal } from "./Agreement";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Check, Field, Info, Modal, useToast, type Tone } from "./ui";
 import { vehicles } from "./mock";
 import { catalog } from "../lib/catalog";
 import { fmtRp } from "./mock";
-import { patchRental, transition, useRentalState, type Rental } from "./rentalStore";
+import { asLike, patchRental, transition, useRentalState, type Rental } from "./rentalStore";
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
 import { getDoc } from "../lib/docStore";
@@ -30,6 +31,7 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
   const [km, setKm] = useState(r.distanceKm?.toString() ?? "");
   const [retAt, setRetAt] = useState(fromMs(Date.now()));
   const [changeUnit, setChangeUnit] = useState(false);
+  const [showAgr, setShowAgr] = useState(false);
   const dq = deliveryQuote(km === "" ? null : Number(km));
   const idx = MAIN_FLOW.indexOf(r.status);
   const daily = r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0);
@@ -53,13 +55,14 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
     ...(r.address ? [["Jarak dan ongkos antar terkunci", r.deliveryLocked] as [string, boolean]] : []),
     ...(collateral ? [["Jaminan motor dicatat (sewa lebih dari 3 hari)", r.collateralRecorded] as [string, boolean]] : []),
     ["Verifikasi serah-terima (wajah cocok KTP asli, dokumen asli)", !!r.handoverVerified],
+    ["Surat pernyataan ditandatangani customer", !!r.agreement],
   ];
   return (
     <Modal wide title={`${r.code} · ${c?.name ?? ""}`} onClose={onClose} footer={
       <>
         <div className="adm-inline">
           {options.map((s) => {
-            const ok = canTransition(r, s, rentals, s === "returned" ? retAt : undefined);
+            const ok = canTransition(asLike(r), s, rentals.map(asLike), s === "returned" ? retAt : undefined);
             return <Button key={s} variant={s === "cancelled" ? "ghost" : "primary"} onClick={() => go(s)} title={ok.ok ? "" : ok.reason}>{s === "cancelled" ? "Batalkan" : s === "active" ? "Submit: mulai sewa" : s === "returned" ? "Submit: unit kembali" : `→ ${STATUS_LABEL[s]}`}</Button>;
           })}
         </div>
@@ -110,8 +113,12 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
             {collateral && <Check label="Jaminan motor dicatat" checked={r.collateralRecorded} hint="Placeholder: diganti form jaminan di Fase 5." onChange={(v) => patchRental(r.id, { collateralRecorded: v }, v ? "Jaminan motor dicatat." : "Catatan jaminan dicabut.")} />}
             {r.status === "ready_for_handover" && <Check label="Verifikasi serah-terima selesai" hint="Wajah customer cocok dengan KTP asli, dan KTP/SIM asli diperiksa langsung." checked={!!r.handoverVerified} onChange={(v) => patchRental(r.id, { handoverVerified: v }, v ? "Verifikasi serah-terima dicentang." : "Verifikasi serah-terima dicabut.")} />}
           </div>
+          {(r.status === "ready_for_handover" || r.agreement) && (
+            <div style={{ marginTop: 10 }}><Button variant="outline" onClick={() => setShowAgr(true)}>{r.agreement ? "Lihat surat pernyataan" : "Buka surat pernyataan & tanda tangan"}</Button></div>
+          )}
         </section>
       )}
+      {showAgr && <AgreementModal r={r} c={c} onClose={() => setShowAgr(false)} />}
 
       {(running || r.returnedAt) && (
         <section className="adm-sec"><h3>Pengembalian</h3>

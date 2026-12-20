@@ -16,6 +16,7 @@ export interface Rental {
   status: RentalStatus; source: "wa" | "website" | "form"; notes: string; createdAt: string;
   requestedVehicle?: string; vehicleName?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
+  agreement?: { version: string; hash: string; signedAt: string; signature: string; ua: string };
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
 interface State { customers: RCustomer[]; rentals: Rental[] }
@@ -32,6 +33,9 @@ function load(): State {
 function commit(next: State) { state = next; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* penuh/diblokir */ } subs.forEach((f) => f()); }
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useRentalState = (): State => useSyncExternalStore(subscribe, () => state);
+
+/** Bentuk yang dibaca aturan inti (turunan: surat sudah ditandatangani?). */
+export const asLike = (r: Rental) => ({ ...r, agreementSigned: !!r.agreement });
 
 export const findCustomerByPhone = (phone: string): RCustomer | undefined => {
   const n = normalizePhone(phone); return n ? state.customers.find((c) => c.whatsapp === n) : undefined;
@@ -116,7 +120,7 @@ export function patchRental(id: string, patch: Partial<Rental>, event?: string) 
 
 export function transition(id: string, next: RentalStatus, returnedAt?: string): { ok: true } | { ok: false; reason: string } {
   const r = state.rentals.find((x) => x.id === id); if (!r) return { ok: false, reason: "Booking tidak ditemukan." };
-  const g = canTransition(r, next, state.rentals, returnedAt);
+  const g = canTransition(asLike(r), next, state.rentals.map(asLike), returnedAt);
   if (!g.ok) return g;
   const patch: Partial<Rental> = { status: next };
   if (next === "active") {

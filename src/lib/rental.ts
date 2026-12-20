@@ -111,7 +111,7 @@ export function overlaps(a: { startAt: string; endAt: string }, b: { startAt: st
 /* ---------- guard transisi ---------- */
 export interface RentalLike {
   id: string; vehicleId: string; startAt: string; endAt: string; status: RentalStatus; address: string;
-  deliveryLocked: boolean; docsApproved: boolean; collateralRecorded: boolean; handoverVerified?: boolean;
+  deliveryLocked: boolean; docsApproved: boolean; collateralRecorded: boolean; handoverVerified?: boolean; agreementSigned?: boolean;
 }
 export function canTransition(r: RentalLike, next: RentalStatus, all: RentalLike[], returnedAt?: string): { ok: true } | { ok: false; reason: string } {
   if (!TRANSITIONS[r.status].includes(next)) return { ok: false, reason: "Perpindahan status ini tidak diizinkan." };
@@ -126,6 +126,7 @@ export function canTransition(r: RentalLike, next: RentalStatus, all: RentalLike
     if (needsCollateral(r.startAt, r.endAt) && !r.collateralRecorded) return { ok: false, reason: "Sewa lebih dari 3 hari: jaminan motor belum dicatat." };
   }
   if (next === "active" && !r.handoverVerified) return { ok: false, reason: "Verifikasi serah-terima (wajah cocok KTP, dokumen asli) belum dicentang." };
+  if (next === "active" && !r.agreementSigned) return { ok: false, reason: "Surat pernyataan belum ditandatangani customer." };
   if (next === "returned") {
     if (!returnedAt || !isLocalDateTime(returnedAt)) return { ok: false, reason: "Isi waktu unit kembali." };
   }
