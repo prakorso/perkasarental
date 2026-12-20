@@ -11,7 +11,7 @@ export const RENTAL_STATUSES = [
 export type RentalStatus = (typeof RENTAL_STATUSES)[number];
 
 export const STATUS_LABEL: Record<RentalStatus, string> = {
-  new_inquiry: "New Inquiry", under_review: "Under Review", quoted: "Quoted", waiting_payment: "Hold (menunggu bayar)",
+  new_inquiry: "New Inquiry", under_review: "Under Review", quoted: "Quoted", waiting_payment: "Hold (unit ditahan)",
   confirmed: "Confirmed", docs_review: "Review Dokumen", ready_for_handover: "Siap Serah-Terima", active: "Aktif",
   overdue: "Terlambat", returned: "Dikembalikan", completed: "Selesai", cancelled: "Dibatalkan",
 };
@@ -36,6 +36,14 @@ export const TRANSITIONS: Record<RentalStatus, RentalStatus[]> = {
   completed: [],
   cancelled: [],
 };
+
+/** Tiga tab daftar: Inquiry (belum disetujui), Booking (sudah disetujui, berjalan), Selesai (selesai/batal). */
+export type ListTab = "inquiry" | "booking" | "selesai";
+export function tabOf(s: RentalStatus): ListTab {
+  if (s === "new_inquiry" || s === "under_review" || s === "quoted" || s === "waiting_payment") return "inquiry";
+  if (s === "completed" || s === "cancelled") return "selesai";
+  return "booking";
+}
 
 /* ---------- waktu ---------- */
 const MIN = 60_000;

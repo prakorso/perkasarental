@@ -1,42 +1,18 @@
 import { useMemo, useState } from "react";
-import { Badge, Button, Card, Check, DataTable, Field, Modal, useToast, type Tone } from "./ui";
+import { Badge, Button, Check, Field, Modal, useToast, type Tone } from "./ui";
 import { vehicles } from "./mock";
 import { fmtRp } from "./mock";
-import { patchRental, resetRentalDemo, transition, useRentalState, type Rental } from "./rentalStore";
+import { patchRental, transition, useRentalState, type Rental } from "./rentalStore";
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
 
 const TONE: Partial<Record<RentalStatus, Tone>> = { new_inquiry: "blue", under_review: "amber", quoted: "gray", waiting_payment: "amber", confirmed: "green", docs_review: "amber", ready_for_handover: "blue", active: "green", overdue: "red", returned: "gray", completed: "gray", cancelled: "gray" };
-const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
-const fmtDT = (s: string) => s.replace("T", " ");
-const unitName = (id: string) => vehicles.find((v) => v.id === id)?.name ?? "— Belum dipilih —";
-const total = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
+export const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
+export const fmtDT = (s: string) => s.replace("T", " ");
+export const unitName = (id: string) => vehicles.find((v) => v.id === id)?.name ?? "— Belum dipilih —";
+export const rentalTotal = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
 
-export function RentalForms() {
-  const { rentals, customers } = useRentalState();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const cust = (id: string) => customers.find((c) => c.id === id);
-  const open = rentals.find((r) => r.id === openId);
-  if (rentals.length === 0) return null;
-  return (
-    <>
-      <Card title="Booking dengan form detail (prototipe, data lokal)" action={<Button variant="ghost" onClick={() => { if (window.confirm("Hapus semua data prototipe form detail di browser ini?")) resetRentalDemo(); }}>Kosongkan</Button>} flush>
-        <DataTable rows={rentals} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} empty="" columns={[
-          { key: "c", header: "Kode", render: (r) => <strong>{r.code}</strong> },
-          { key: "n", header: "Customer", render: (r) => <><strong>{cust(r.customerId)?.name}</strong><small className="adm-sub">{cust(r.customerId)?.code} · {cust(r.customerId)?.whatsapp}</small></> },
-          { key: "u", header: "Unit", render: (r) => <>{unitName(r.vehicleId)}{r.requestedVehicle && <small className="adm-sub">Diminta: {r.requestedVehicle}</small>}</> },
-          { key: "j", header: "Jadwal", render: (r) => <>{fmtDT(r.startAt)}<small className="adm-sub">s/d {fmtDT(r.endAt)} · {billedDays(r.startAt, r.endAt)} hari</small></> },
-          { key: "t", header: "Estimasi", align: "right", render: (r) => fmtRp(total(r) + (r.deliveryFee ?? 0)) },
-          { key: "s", header: "Status", render: (r) => <StatusBadge s={r.status} /> },
-          { key: "d", header: "", render: () => <Button variant="outline">Detail</Button> },
-        ]} />
-      </Card>
-      {open && <DetailModal r={open} onClose={() => setOpenId(null)} />}
-    </>
-  );
-}
-
-function DetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
+export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
   const toast = useToast();
   const { rentals, customers } = useRentalState();
   const c = customers.find((x) => x.id === r.customerId);
@@ -60,7 +36,7 @@ function DetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
       <ol className="adm-steps">
         {MAIN_FLOW.map((s, i) => <li key={s} className={r.status !== "cancelled" && i < idx ? "is-done" : i === idx ? "is-now" : ""}><span>{r.status !== "cancelled" && i < idx ? <Icon name="check" size={14} stroke={2.4} /> : i + 1}</span>{STATUS_LABEL[s]}</li>)}
       </ol>
-      <p className="adm-note"><StatusBadge s={r.status} /> {c?.code} · {c?.whatsapp} · {unitName(r.vehicleId)} · {fmtDT(r.startAt)} s/d {fmtDT(r.endAt)} ({billedDays(r.startAt, r.endAt)} hari) · {fmtRp(total(r) + (r.deliveryFee ?? 0))}</p>
+      <p className="adm-note"><StatusBadge s={r.status} /> {c?.code} · {c?.whatsapp} · {unitName(r.vehicleId)} · {fmtDT(r.startAt)} s/d {fmtDT(r.endAt)} ({billedDays(r.startAt, r.endAt)} hari) · {fmtRp(rentalTotal(r) + (r.deliveryFee ?? 0))}</p>
 
       {(r.docs || r.address) && (
         <div className="adm-note" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>

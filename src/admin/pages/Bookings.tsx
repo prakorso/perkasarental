@@ -1,47 +1,77 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "../Shell";
 import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, Modal, PayBadge, Search, Tabs, Toolbar, useToast, DEMO } from "../ui";
 import { navigate, Link } from "../router";
-import { BOOKING_STATUSES, INQUIRY_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
+import { BOOKING_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
-import { RentalForms } from "../RentalForms";
+import { RentalDetailModal, StatusBadge, fmtDT, rentalTotal, unitName } from "../RentalForms";
+import { useRentalState } from "../rentalStore";
+import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
 import { backendConfigured } from "../supabase";
 
-type View = "booking" | "inquiry";
+type Row = {
+  key: string; code: string; name: string; wa: string; unit: string; unitSub?: string; start: string; end: string; schedule: string;
+  amount: number; pay: ReactNode; status: ReactNode; statusText: string; tab: ListTab; vehicleId: string; badge?: string; open: () => void;
+};
+const TAB_HELP: Record<ListTab, string> = {
+  inquiry: "Permintaan yang belum disetujui. Belum menjadi booking.",
+  booking: "Sudah disetujui admin dan sedang berjalan, dari konfirmasi sampai unit kembali.",
+  selesai: "Booking yang sudah selesai atau dibatalkan.",
+};
+const mockTab = (s: BookingStatus): ListTab => (s === "Completed" || s === "Cancelled" ? "selesai" : s === "New Inquiry" || s === "Under Review" || s === "Quoted" || s === "Waiting Payment" ? "inquiry" : "booking");
 
 export function Bookings() {
   const toast = useToast();
-  const [view, setView] = useState<View>("booking");
+  const { rentals, customers: rcust } = useRentalState();
+  const [openRental, setOpenRental] = useState<string | null>(null);
+  const [view, setView] = useState<ListTab>("inquiry");
   const [q, setQ] = useState(""); const [status, setStatus] = useState(""); const [veh, setVeh] = useState("");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
   const [modal, setModal] = useState(false);
 
-  const rows = useMemo(() => bookings.filter((b) => {
-    const isInq = INQUIRY_STATUSES.includes(b.status);
-    if (view === "inquiry" ? !isInq : isInq) return false;
-    if (status && b.status !== status) return false;
-    if (veh && b.vehicleId !== veh) return false;
-    if (from && b.end < from) return false;
-    if (to && b.start > to) return false;
-    const name = customerById(b.customerId)?.name.toLowerCase() ?? "";
-    return !q || name.includes(q.toLowerCase()) || b.id.toLowerCase().includes(q.toLowerCase());
-  }), [view, q, status, veh, from, to]);
-  const statusOpts = BOOKING_STATUSES.filter((s) => (view === "inquiry") === INQUIRY_STATUSES.includes(s));
+  const all: Row[] = useMemo(() => {
+    const demo: Row[] = bookings.map((b) => ({
+      key: b.id, code: b.id, name: customerById(b.customerId)?.name ?? "", wa: customerById(b.customerId)?.wa ?? "", unit: vehicleById(b.vehicleId)?.name ?? "",
+      start: b.start, end: b.end, schedule: `${fmtDate(b.start)} – ${fmtDate(b.end)}`, amount: b.value, pay: <PayBadge s={b.payment} />,
+      status: <BookingBadge s={b.status} />, statusText: b.status, tab: mockTab(b.status), vehicleId: b.vehicleId, open: () => navigate(`/admin/booking/${b.id}`),
+    }));
+    const live: Row[] = rentals.map((r) => {
+      const c = rcust.find((x) => x.id === r.customerId);
+      return {
+        key: r.id, code: r.code, name: c?.name ?? "", wa: `${c?.code ?? ""} · ${c?.whatsapp ?? ""}`, unit: unitName(r.vehicleId), unitSub: r.requestedVehicle ? `Diminta: ${r.requestedVehicle}` : undefined,
+        start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDT(r.startAt)} s/d ${fmtDT(r.endAt)}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
+        pay: <Badge>Bayar saat serah-terima</Badge>, status: <StatusBadge s={r.status} />, statusText: STATUS_LABEL[r.status], tab: tabOf(r.status), vehicleId: r.vehicleId,
+        badge: r.source === "form" && r.status === "new_inquiry" ? "Form lengkap, perlu review" : undefined, open: () => setOpenRental(r.id),
+      };
+    });
+    return [...live, ...demo];
+  }, [rentals, rcust]);
+
+  const inTab = all.filter((r) => r.tab === view);
+  const rows = inTab.filter((r) => {
+    if (status && r.statusText !== status) return false;
+    if (veh && r.vehicleId !== veh) return false;
+    if (from && r.end < from) return false;
+    if (to && r.start > to) return false;
+    return !q || r.name.toLowerCase().includes(q.toLowerCase()) || r.code.toLowerCase().includes(q.toLowerCase());
+  });
+  const statusOpts = [...new Set(inTab.map((r) => r.statusText))];
+  const count = (t: ListTab) => all.filter((r) => r.tab === t).length;
   const reset = () => { setQ(""); setStatus(""); setVeh(""); setFrom(""); setTo(""); };
+  const openR = rentals.find((r) => r.id === openRental);
 
   return (
     <>
-      <PageHeader title="Inquiry & Booking" subtitle="Kelola permintaan sewa dari website hingga booking selesai."
+      <PageHeader title="Inquiry & Booking" subtitle="Dari permintaan masuk sampai sewa selesai, dalam satu daftar."
         actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button><Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button></>} />
       {backendConfigured && view === "inquiry" && <LiveInquiries />}
-      <RentalForms />
       <Card flush>
         <div className="adm-pad">
-          <Tabs label="Jenis daftar" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[
-            { id: "booking", label: `Booking (${bookings.filter((b) => !INQUIRY_STATUSES.includes(b.status)).length})` },
-            { id: "inquiry", label: `Inquiry (${bookings.filter((b) => INQUIRY_STATUSES.includes(b.status)).length})` },
+          <Tabs label="Tahap" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[
+            { id: "inquiry", label: `Inquiry (${count("inquiry")})` }, { id: "booking", label: `Booking (${count("booking")})` }, { id: "selesai", label: `Selesai (${count("selesai")})` },
           ]} />
+          <p className="adm-sub" style={{ margin: "8px 0 0" }}>{TAB_HELP[view]}</p>
           <Toolbar>
             <Search value={q} onChange={setQ} placeholder="Cari pelanggan atau ID" />
             <Field label="Status"><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Semua status</option>{statusOpts.map((s) => <option key={s}>{s}</option>)}</select></Field>
@@ -51,17 +81,17 @@ export function Bookings() {
             <Button variant="ghost" onClick={reset}>Reset</Button>
           </Toolbar>
         </div>
-        <DataTable rows={rows} rowKey={(b) => b.id} onRowClick={(b) => navigate(`/admin/booking/${b.id}`)} empty="Tidak ada data yang cocok dengan filter." columns={[
-          { key: "id", header: "ID", render: (b) => <strong>{b.id}</strong> },
-          { key: "c", header: "Pelanggan", render: (b) => <><strong>{customerById(b.customerId)?.name}</strong><small className="adm-sub">{customerById(b.customerId)?.wa}</small></> },
-          { key: "v", header: "Unit", render: (b) => vehicleById(b.vehicleId)?.name },
-          { key: "d", header: "Tanggal", render: (b) => `${fmtDate(b.start)} – ${fmtDate(b.end)}` },
-          { key: "dr", header: "Layanan", render: (b) => (b.driver ? "Dengan Sopir" : "Self-drive") },
-          { key: "n", header: view === "inquiry" ? "Estimasi" : "Nilai", align: "right", render: (b) => fmtRp(b.value) },
-          { key: "p", header: "Pembayaran", render: (b) => <PayBadge s={b.payment} /> },
-          { key: "s", header: "Status", render: (b) => <BookingBadge s={b.status} /> },
+        <DataTable rows={rows} rowKey={(r) => r.key} onRowClick={(r) => r.open()} empty="Tidak ada data yang cocok dengan filter." columns={[
+          { key: "id", header: "ID", render: (r) => <strong>{r.code}</strong> },
+          { key: "c", header: "Pelanggan", render: (r) => <><strong>{r.name}</strong><small className="adm-sub">{r.wa}</small></> },
+          { key: "v", header: "Unit", render: (r) => <>{r.unit || "— Belum dipilih —"}{r.unitSub && <small className="adm-sub">{r.unitSub}</small>}</> },
+          { key: "d", header: "Jadwal", render: (r) => r.schedule },
+          { key: "n", header: view === "inquiry" ? "Estimasi" : "Nilai", align: "right", render: (r) => fmtRp(r.amount) },
+          { key: "p", header: "Pembayaran", render: (r) => r.pay },
+          { key: "s", header: "Status", render: (r) => <>{r.status}{r.badge && <small className="adm-sub is-red">{r.badge}</small>}</> },
         ]} />
       </Card>
+      {openR && <RentalDetailModal r={openR} onClose={() => setOpenRental(null)} />}
       <p className="adm-foot"><Icon name="check" size={14} /> Sesuai keputusan produk: inquiry/quoted tidak memblokir ketersediaan; hanya Waiting Payment (hold) dan Confirmed ke atas yang muncul di kalender.</p>
       {modal && (
         <Modal title="Tambah Booking Manual" onClose={() => setModal(false)} footer={<><Button variant="outline" onClick={() => setModal(false)}>Batal</Button><Button onClick={() => { setModal(false); toast(DEMO); }}>Simpan</Button></>}>

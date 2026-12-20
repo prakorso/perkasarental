@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMinutes, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, nextCode, overlaps, type RentalLike } from "./rental";
+import { addMinutes, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, nextCode, overlaps, tabOf, type RentalLike } from "./rental";
 
 describe("billedDays (24 jam sejak jam mulai)", () => {
   it("48 jam = 2", () => expect(billedDays("2030-01-10T09:00", "2030-01-12T09:00")).toBe(2));
@@ -33,6 +33,13 @@ describe("denda", () => {
   it("6 jam = 1 hari", () => expect(lateFee(end, addMinutes(end, 360), 500000)).toBe(500000));
   it("26 jam = 1 hari + 2 jam", () => expect(lateFee(end, addMinutes(end, 1560), 500000)).toBe(600000));
   it("lebih awal = 0", () => expect(lateFee(end, addMinutes(end, -60), 500000)).toBe(0));
+});
+describe("tab daftar", () => {
+  it("inquiry / booking / selesai", () => {
+    expect(["new_inquiry", "under_review", "quoted", "waiting_payment"].map((s) => tabOf(s as never))).toEqual(["inquiry", "inquiry", "inquiry", "inquiry"]);
+    expect(["confirmed", "docs_review", "ready_for_handover", "active", "overdue", "returned"].every((s) => tabOf(s as never) === "booking")).toBe(true);
+    expect(tabOf("completed")).toBe("selesai"); expect(tabOf("cancelled")).toBe("selesai");
+  });
 });
 describe("kode & jadwal", () => {
   it("kode berikutnya", () => {
