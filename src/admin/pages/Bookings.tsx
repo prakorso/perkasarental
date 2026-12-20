@@ -2,13 +2,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "../Shell";
 import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, Modal, PayBadge, Search, Tabs, Toolbar, useToast, DEMO } from "../ui";
 import { navigate, Link } from "../router";
-import { BOOKING_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
+import { BOOKING_STATUSES, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
 import { RentalDetailModal, StatusBadge, copyDetailLink, detailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
 import { flowDb } from "../../lib/api";
+import { catalog } from "../../lib/catalog";
 
 type Row = {
   key: string; code: string; name: string; wa: string; unit: string; unitSub?: string; start: string; end: string; schedule: string;
@@ -19,7 +20,6 @@ const TAB_HELP: Record<ListTab, string> = {
   booking: "Sudah disetujui admin dan sedang berjalan, dari konfirmasi sampai unit kembali.",
   selesai: "Booking yang sudah selesai atau dibatalkan.",
 };
-const mockTab = (s: BookingStatus): ListTab => (s === "Completed" || s === "Cancelled" ? "selesai" : s === "New Inquiry" || s === "Under Review" || s === "Quoted" || s === "Waiting Payment" ? "inquiry" : "booking");
 
 export function Bookings() {
   const toast = useToast();
@@ -31,11 +31,6 @@ export function Bookings() {
   const [modal, setModal] = useState(false);
 
   const all: Row[] = useMemo(() => {
-    const demo: Row[] = bookings.map((b) => ({
-      key: b.id, code: b.id, name: customerById(b.customerId)?.name ?? "", wa: customerById(b.customerId)?.wa ?? "", unit: vehicleById(b.vehicleId)?.name ?? "",
-      start: b.start, end: b.end, schedule: `${fmtDate(b.start)} – ${fmtDate(b.end)}`, src: <span className="adm-sub">—</span>, amount: b.value, pay: <PayBadge s={b.payment} />,
-      status: <BookingBadge s={b.status} />, statusText: b.status, tab: mockTab(b.status), vehicleId: b.vehicleId, open: () => navigate(`/admin/booking/${b.id}`),
-    }));
     const live: Row[] = rentals.map((r) => {
       const c = rcust.find((x) => x.id === r.customerId);
       return {
@@ -55,7 +50,7 @@ export function Bookings() {
         badge: r.docs && r.status === "new_inquiry" ? "Dokumen masuk, perlu review" : undefined, open: () => setOpenRental(r.id),
       };
     });
-    return [...live, ...demo];
+    return live;
   }, [rentals, rcust]);
 
   const inTab = all.filter((r) => r.tab === view);
@@ -85,13 +80,13 @@ export function Bookings() {
           <Toolbar>
             <Search value={q} onChange={setQ} placeholder="Cari pelanggan atau ID" />
             <Field label="Status"><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Semua status</option>{statusOpts.map((s) => <option key={s}>{s}</option>)}</select></Field>
-            <Field label="Kendaraan"><select value={veh} onChange={(e) => setVeh(e.target.value)}><option value="">Semua unit</option>{vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></Field>
+            <Field label="Kendaraan"><select value={veh} onChange={(e) => setVeh(e.target.value)}><option value="">Semua unit</option>{catalog.vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></Field>
             <Field label="Dari tanggal"><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
             <Field label="Sampai tanggal"><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></Field>
             <Button variant="ghost" onClick={reset}>Reset</Button>
           </Toolbar>
         </div>
-        <DataTable rows={rows} rowKey={(r) => r.key} onRowClick={(r) => r.open()} empty="Tidak ada data yang cocok dengan filter." columns={[
+        <DataTable rows={rows} rowKey={(r) => r.key} onRowClick={(r) => r.open()} empty={all.length === 0 ? "Belum ada inquiry. Permintaan dari form website akan muncul di sini." : "Tidak ada data yang cocok dengan filter."} columns={[
           { key: "id", header: "ID", render: (r) => <strong>{r.code}</strong> },
           { key: "c", header: "Pelanggan", render: (r) => <><strong>{r.name}</strong><small className="adm-sub">{r.wa}</small></> },
           { key: "v", header: "Unit", render: (r) => <>{r.unit || "— Belum dipilih —"}{r.unitSub && <small className="adm-sub">{r.unitSub}</small>}</> },
