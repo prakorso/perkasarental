@@ -9,13 +9,14 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "./styles.css";
 import { loadSiteSettings } from "./lib/siteSettings";
+import { loadCatalog } from "./lib/catalog";
 
 const isAdmin = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
 // Admin dimuat terpisah (code-splitting) agar tidak membebani website pelanggan.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 // Website pelanggan: ambil pengaturan tampilan dari dashboard sebelum render (maks 1,5 dtk, lalu pakai bawaan).
-if (!isAdmin) await loadSiteSettings();
+if (!isAdmin) await Promise.all([loadSiteSettings(), loadCatalog()]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

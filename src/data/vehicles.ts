@@ -11,7 +11,8 @@ export interface Vehicle {
   pricePerDay: number;
   /** Tambahan sopir per hari (IDR). CONTOH — bukan harga final. */
   driverPerDay: number;
-  image: string;
+  /** URL foto; `null` = foto belum diunggah. */
+  image: string | null;
 }
 
 /** DATA CONTOH untuk fase desain. Nama, spesifikasi, harga, dan foto adalah placeholder. */

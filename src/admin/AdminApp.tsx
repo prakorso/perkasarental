@@ -6,6 +6,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Bookings, BookingDetail } from "./pages/Bookings";
 import { CalendarPage } from "./pages/CalendarPage";
 import { Inventory, VehicleDetail, VehicleForm } from "./pages/Inventory";
+import { LiveInventory } from "./LiveInventory";
 import { Customers } from "./pages/Customers";
 import { Handover } from "./pages/Handover";
 import { MaintenancePage } from "./pages/Maintenance";
@@ -23,6 +24,7 @@ function Route() {
   if (!a) return <Dashboard />;
   if (a === "booking") return b ? <BookingDetail id={b} /> : <Bookings />;
   if (a === "kalender") return <CalendarPage />;
+  if (a === "unit" && backendConfigured) return <LiveInventory />;
   if (a === "unit") return !b ? <Inventory /> : b === "baru" ? <VehicleForm /> : c === "edit" ? <VehicleForm id={b} /> : <VehicleDetail id={b} />;
   if (a === "pelanggan") return <Customers />;
   if (a === "serah-terima") return <Handover />;

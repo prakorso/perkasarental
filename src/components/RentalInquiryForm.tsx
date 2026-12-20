@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { vehicles } from "../data/vehicles";
+import { catalog } from "../lib/catalog";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
 import { estimate } from "../lib/pricing";
@@ -25,7 +25,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
   const [failure, setFailure] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [showDriverInfo, setShowDriverInfo] = useState(false);
-  const ids = useMemo(() => vehicles.map((v) => v.id), []);
+  const vehicles = catalog.vehicles;
+  const ids = useMemo(() => vehicles.map((v) => v.id), [vehicles]);
 
   // Sinkron dua arah: pilihan dari katalog -> form.
   useEffect(() => { setValues((v) => (v.vehicleId === vehicleId ? v : { ...v, vehicleId })); }, [vehicleId]);
@@ -53,7 +54,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
     }
     setStatus("loading"); setFailure("");
     const label = vehicles.find((x) => x.id === values.vehicleId)?.name ?? values.vehicleId;
-    submitInquiry(values, label, honeypot)
+    submitInquiry(values, label, honeypot, values.vehicleId)
       .then((r) => { setResult(r); setStatus("success"); })
       .catch((err: unknown) => { setFailure(err instanceof InquiryError ? err.message : "Terjadi kesalahan. Coba lagi."); setStatus("idle"); });
   };

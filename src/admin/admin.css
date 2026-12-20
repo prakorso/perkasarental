@@ -262,3 +262,4 @@ body { background: #f5f5f6; }
 
 /* Tipografi merek di dashboard */
 .adm-head h1, .adm-card__head h2, .adm-kpi__value, .adm-btn { font-family: var(--font-display); }
+.adm-check { display: flex; gap: 8px; align-items: center; font-size: .86rem; font-weight: 500; }
