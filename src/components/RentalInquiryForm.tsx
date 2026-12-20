@@ -75,8 +75,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
           <div className="inquiry__intro">
             <div>
               <span className="inquiry__dash" aria-hidden="true" />
-              <h2 id="sewa-title">Ajukan Sewa Unit Sekarang</h2>
-              <p>Isi data di bawah ini untuk mengajukan permintaan sewa. Tim kami akan segera menghubungi Anda melalui WhatsApp.</p>
+              <h2 id="sewa-title">Cek Ketersediaan Unit</h2>
+              <p>Isi data di bawah ini. Tim kami akan menghubungimu lewat WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
             </div>
             <img className="inquiry__img" src={formSide} alt="" loading="lazy" width={678} height={280} />
           </div>
@@ -90,8 +90,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                   <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan.</p></>
                 ) : (
                   <><h3>Permintaan terkirim</h3>
-                  <p>Terima kasih. Tim kami akan menghubungi Anda melalui WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
-                  <p>Kode permintaan Anda: <strong>{result?.code}</strong></p></>
+                  <p>Terima kasih. Tim kami akan menghubungimu lewat WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
+                  <p>Kode permintaanmu: <strong>{result?.code}</strong></p></>
                 )}
                 <button type="button" className="btn btn--outline" onClick={reset}>Isi form lagi</button>
               </div>

@@ -41,9 +41,9 @@ export const brand: BrandConfig = {
   brandName: "Perkasa Rent",
   brandLogo: logoLight,
   brandLogoInverse: logoDark,
-  brandTagline: "Layanan sewa mobil terpercaya untuk berbagai kebutuhan perjalanan Anda.",
-  heroTitle: "Sewa Mobil Praktis & Terpercaya",
-  heroDescription: "Penuhi kebutuhan perjalanan Anda dengan pilihan unit yang nyaman, terawat, dan siap digunakan.",
+  brandTagline: "Rental kendaraan yang jelas dan mudah dimulai, untuk perjalanan harian maupun mobilitas bisnis.",
+  heroTitle: "Perjalanan berikutnya mulai dari sini.",
+  heroDescription: "Cek pilihan unit dan ketersediaan untuk tanggalmu.",
   heroImage: null,
   contactWhatsApp: "0812 3456 7890", // placeholder
   contactWhatsAppDigits: "",

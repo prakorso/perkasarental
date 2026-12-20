@@ -2,9 +2,9 @@ import { brand } from "../config/brand";
 import { Icon, type IconName } from "./Icon";
 
 const steps: { icon: IconName; title: string; text: string }[] = [
-  { icon: "car", title: "1. Isi Form Permintaan", text: "Lengkapi data permintaan sewa kendaraan." },
-  { icon: "chat", title: "2. Konfirmasi Tim Kami", text: "Tim kami akan menghubungi Anda via WhatsApp." },
-  { icon: "key", title: "3. Unit Siap Digunakan", text: "Setelah konfirmasi, Anda siap menggunakan kendaraan." },
+  { icon: "car", title: "1. Isi Form", text: "Pilih unit dan tanggal sewamu." },
+  { icon: "chat", title: "2. Konfirmasi Tim Kami", text: "Kami hubungi kamu lewat WhatsApp." },
+  { icon: "key", title: "3. Unit Siap Digunakan", text: "Setelah konfirmasi, unit siap kamu gunakan." },
 ];
 
 export function RentalSteps() {
@@ -12,7 +12,7 @@ export function RentalSteps() {
     <section id="cara-sewa" className="section steps" aria-labelledby="steps-title">
       <div className="container">
         <h2 id="steps-title">Cara Sewa di {brand.brandName}</h2>
-        <p className="section__sub">Proses sewa yang simple dan cepat.</p>
+        <p className="section__sub">Tiga langkah, tanpa ribet.</p>
         <ol className="steps__list">
           {steps.map((s, i) => (
             <li key={s.title}>

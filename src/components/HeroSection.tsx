@@ -3,9 +3,9 @@ import { Icon, type IconName } from "./Icon";
 import heroCar from "../assets/hero-car.webp";
 
 const highlights: { icon: IconName; label: string }[] = [
-  { icon: "calendar", label: "Unit Terawat" },
-  { icon: "shield", label: "Aman & Terpercaya" },
-  { icon: "zap", label: "Proses Cepat" },
+  { icon: "calendar", label: "Cek Ketersediaan" },
+  { icon: "shield", label: "Estimasi Harga Jelas" },
+  { icon: "zap", label: "Proses Mudah" },
 ];
 
 export function HeroSection() {
