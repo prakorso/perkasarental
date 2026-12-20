@@ -129,3 +129,7 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 ## DL-80 — Netlify dikunci sampai Fase 8
 - `netlify.toml` memakai `ignore = "exit 0"`: semua build otomatis dilewati. Alasan: alur sewa v2 masih lokal (localStorage); bila terbit, inquiry pengunjung tidak sampai ke admin.
 - Membuka kunci: hapus baris `ignore` setelah Fase 8 dan `VITE_RENTAL_FLOW=db` aktif.
+
+## DL-81 — Audit tampilan HP/tablet seluruh halaman admin
+- Audit otomatis 7 lebar layar (360–1180px) × 16 halaman: tidak ada overflow horizontal; masalah tampilan diperbaiki: lonceng/akun pindah ke bar atas (tidak lagi memakan satu baris sendiri), tab tidak terpotong, semua tabel DataTable menjadi kartu berlabel di ≤760px, daftar booking berupa kartu di ≤1360px.
+- Catatan: halaman "Serah Terima" di sidebar masih data contoh (BK-2702) dan belum tersambung ke alur sewa v2.

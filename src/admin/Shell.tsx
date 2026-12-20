@@ -75,6 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="adm-mobilebar">
           <button type="button" aria-label="Buka menu" aria-expanded={open} aria-controls="adm-sidebar" onClick={() => setOpen(true)}><Icon name="menu" size={22} /></button>
           <BrandMark />
+          <HeaderTools />
         </div>
         <main id="adm-main" tabIndex={-1}>{children}</main>
       </div>
@@ -82,17 +83,11 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ title, subtitle, actions, back }: { title: string; subtitle?: string; actions?: ReactNode; back?: { to: string; label: string } }) {
+/** Lonceng + akun (+ rentang tanggal). Di HP/tablet tampil di bar atas, bukan di tiap judul halaman. */
+export function HeaderTools({ full = false }: { full?: boolean }) {
   const [bell, setBell] = useState(false);
   return (
-    <header className="adm-head">
-      <div className="adm-head__row">
-        <div>
-          {back && <Link to={back.to} className="adm-back"><Icon name="back" size={15} /> {back.label}</Link>}
-          <h1>{title}</h1>
-          {subtitle && <p>{subtitle}</p>}
-        </div>
-        <div className="adm-tools">
+    <div className={`adm-tools${full ? " adm-tools--head" : " adm-tools--bar"}`}>
           <span className="adm-datepill"><Icon name="calendar" size={18} /> 1 Jan 2027 – 31 Jan 2027</span>
           <div className="adm-bellwrap">
             <button type="button" className="adm-iconbtn" aria-label="Notifikasi" aria-expanded={bell} onClick={() => setBell((b) => !b)}>
@@ -106,7 +101,20 @@ export function PageHeader({ title, subtitle, actions, back }: { title: string; 
             )}
           </div>
           <div className="adm-user"><span className="adm-avatar" aria-hidden="true">O</span><span><strong>Nama Owner</strong><small>Owner</small></span></div>
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions, back }: { title: string; subtitle?: string; actions?: ReactNode; back?: { to: string; label: string } }) {
+  return (
+    <header className="adm-head">
+      <div className="adm-head__row">
+        <div>
+          {back && <Link to={back.to} className="adm-back"><Icon name="back" size={15} /> {back.label}</Link>}
+          <h1>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
         </div>
+        <HeaderTools full />
       </div>
       {actions && <div className="adm-head__actions">{actions}</div>}
     </header>

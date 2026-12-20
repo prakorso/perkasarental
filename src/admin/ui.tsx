@@ -67,7 +67,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, empty = "Tidak
           {rows.length === 0 && <tr><td colSpan={columns.length} className="adm-table__empty">{empty}</td></tr>}
           {rows.map((r) => (
             <tr key={rowKey(r)} className={onRowClick ? "is-click" : ""} onClick={onRowClick ? () => onRowClick(r) : undefined}>
-              {columns.map((c) => <td key={c.key} className={c.align === "right" ? "is-right" : ""}>{c.render(r)}</td>)}
+              {columns.map((c) => <td key={c.key} data-label={c.header} className={c.align === "right" ? "is-right" : ""}>{c.render(r)}</td>)}
             </tr>
           ))}
         </tbody>
