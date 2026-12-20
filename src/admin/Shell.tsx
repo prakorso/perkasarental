@@ -3,15 +3,15 @@ import { brand } from "../config/brand";
 import { BrandMark } from "../components/BrandMark";
 import { Icon, type IconName } from "../components/Icon";
 import { Link, useLocation } from "./router";
-import { bookings, notifications } from "./mock";
+import { notifications } from "./mock";
+import { useRentalState } from "./rentalStore";
 import { supabase } from "./supabase";
 
 interface NavItem { to: string; label: string; icon: IconName; badge?: number; match?: string[] }
-const unread = bookings.filter((b) => b.status === "New Inquiry" || b.status === "Under Review").length;
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Beranda", items: [{ to: "/admin", label: "Dashboard", icon: "home" }] },
   { group: "Operasional", items: [
-    { to: "/admin/booking", label: "Inquiry & Booking", icon: "inbox", badge: unread },
+    { to: "/admin/booking", label: "Inquiry & Booking", icon: "inbox" },
     { to: "/admin/kalender", label: "Kalender Unit", icon: "calendar" },
     { to: "/admin/unit", label: "Unit & Inventory", icon: "boxes" },
     { to: "/admin/pelanggan", label: "Pelanggan", icon: "users" },
@@ -35,6 +35,8 @@ const isActive = (path: string, to: string) => (to === "/admin" ? path === "/adm
 
 export function Shell({ children }: { children: ReactNode }) {
   const { path } = useLocation();
+  const { rentals } = useRentalState();
+  const newInquiries = rentals.filter((r) => r.status === "new_inquiry" || r.status === "under_review").length;
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
@@ -57,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <li key={i.to}>
                     <Link to={i.to} aria-current={isActive(path, i.to) ? "page" : undefined}>
                       <Icon name={i.icon} size={20} stroke={1.6} /><span>{i.label}</span>
-                      {i.badge ? <b className="adm-nav-badge">{i.badge}</b> : null}
+                      {(i.to === "/admin/booking" ? newInquiries : i.badge) ? <b className="adm-nav-badge">{i.to === "/admin/booking" ? newInquiries : i.badge}</b> : null}
                     </Link>
                   </li>
                 ))}

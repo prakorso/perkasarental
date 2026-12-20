@@ -3,6 +3,9 @@ import { catalog } from "../lib/catalog";
 import { toISODate, validateInquiry, type InquiryErrors, type InquiryValues, type ServiceType } from "../lib/validation";
 import { Icon } from "./Icon";
 import { estimate } from "../lib/pricing";
+import { TimeField } from "./TimeField";
+
+const nextDay = (iso: string): string => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 import { formatRupiah } from "../lib/format";
 import formSide from "../assets/form-side.webp";
 import { InquiryError, getUnavailableRanges, overlapsRanges, submitInquiry, type DateRange } from "../lib/api";
@@ -12,7 +15,7 @@ const DRIVER_NOTE = "Biaya ini hanya untuk jasa sopir. Belum termasuk bensin, to
 interface Props { vehicleId: string; onVehicleChange: (id: string) => void; }
 
 const initial = (vehicleId: string): InquiryValues => ({
-  name: "", phone: "", vehicleId, startDate: "", endDate: "", service: "self-drive", notes: "",
+  name: "", phone: "", vehicleId, startDate: "", startTime: "", endDate: "", service: "self-drive", notes: "",
 });
 
 export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
@@ -48,14 +51,14 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
   const set = <K extends keyof InquiryValues>(k: K, val: InquiryValues[K]) => setValues((v) => ({ ...v, [k]: val }));
 
   const onStart = (val: string) =>
-    setValues((v) => ({ ...v, startDate: val, endDate: v.endDate && v.endDate < val ? val : v.endDate }));
+    setValues((v) => ({ ...v, startDate: val, endDate: v.endDate && v.endDate <= val ? "" : v.endDate }));
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length || honeypot || status === "loading") {
       if (Object.keys(errors).length) {
-        const first = (["name", "phone", "vehicleId", "startDate", "endDate"] as const).find((k) => errors[k]);
+        const first = (["name", "phone", "vehicleId", "startDate", "startTime", "endDate"] as const).find((k) => errors[k]);
         if (first) document.getElementById(`${uid}-${first}`)?.focus();
       }
       return;
@@ -95,8 +98,8 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
               <div className="success" role="status">
                 <span className="success__icon"><Icon name="check" size={30} stroke={2.2} /></span>
                 {result?.demo ? (
-                  <><h3>Permintaan tervalidasi</h3>
-                  <p>Ini tampilan <strong>demo</strong>: belum ada data yang dikirim atau disimpan.</p></>
+                  <><h3>Permintaan tersimpan (demo)</h3>
+                  <p>Ini tampilan <strong>demo</strong>: permintaan hanya tersimpan di browser ini. Kode: <strong>{result?.code}</strong></p></>
                 ) : (
                   <><h3>Permintaan terkirim</h3>
                   <p>Terima kasih. Tim kami akan menghubungimu lewat WhatsApp untuk konfirmasi ketersediaan dan harga.</p>
@@ -136,9 +139,17 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                     <input {...field("startDate")} type="date" required min={today} value={values.startDate} onChange={(e) => onStart(e.target.value)} />
                     {err("startDate")}
                   </div>
-                  <div className="field">
+                  {values.startDate && (
+                    <div className="field">
+                      <label htmlFor={`${uid}-startTime`}>Jam Mulai <span className="req" aria-hidden="true">*</span></label>
+                      <TimeField id={`${uid}-startTime`} invalid={!!show("startTime")} value={values.startTime} onChange={(t) => set("startTime", t)} />
+                      {err("startTime")}
+                    </div>
+                  )}
+                  <div className="field field--full">
                     <label htmlFor={`${uid}-endDate`}>Tanggal Selesai Sewa <span className="req" aria-hidden="true">*</span></label>
-                    <input {...field("endDate")} type="date" required min={values.startDate || today} value={values.endDate} onChange={(e) => set("endDate", e.target.value)} />
+                    <input {...field("endDate")} type="date" required min={nextDay(values.startDate || today)} value={values.endDate} onChange={(e) => set("endDate", e.target.value)} />
+                    {values.startDate && values.startTime && <p className="field__hint">Unit dikembalikan pukul {values.startTime} (sama dengan jam mulai).</p>}
                     {err("endDate")}
                   </div>
                 </div>

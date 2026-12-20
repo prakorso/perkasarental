@@ -81,3 +81,47 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-60 | Biaya ke pemilik di-snapshot per booking (`partner_cost_total` = biaya/hari × hari inklusif, bisa di-override manual). Margin = harga deal − biaya, dihitung (tidak disimpan). Ganti tarif unit tidak mengubah booking lama. | Laporan komisi tetap benar walau tarif berubah. |
 | DL-61 | Confirm pada unit rekanan wajib `owner_confirmed_at` (Hold boleh tanpa). Setelah `partner_paid_at` terisi, unit booking tidak bisa diganti. | Mencegah menjanjikan unit yang pemiliknya belum setuju. |
 | DL-62 | Unit rekanan tampil di website seperti unit biasa; identitas rekan, biaya, dan plat tidak pernah ada di RPC publik. Syarat: foto asli, serah-terima/inspeksi sama dengan unit sendiri. Aspek legal/asuransi sewa-ulang BELUM diverifikasi (perlu dicek). | Keputusan pemilik; klaim "dicek sebelum diserahkan" harus tetap benar. |
+
+| DL-63 | Sewa dihitung **24 jam sejak jam mulai** (tanggal+jam), bukan hari kalender. Menggantikan DL-57 (inklusif tanggal) saat migrasi Fase 8. | Keputusan Owner. Jeda antar-sewa belum diputuskan (usulan 2 jam). |
+| DL-64 | Denda: toleransi 30 menit; 10% tarif harian per jam berjalan; ≥ 6 jam = tambah 1 hari penuh. | Persetujuan Owner; angka perlu dikalibrasi dengan pasar. |
+| DL-65 | Sewa > 3 hari wajib jaminan 1 unit motor, tanpa deposit tunai. | Aspek hukum penahanan kendaraan perlu diverifikasi. |
+| DL-66 | Pengembalian: `returned_at` (dapat dikoreksi admin dengan alasan) terpisah dari `recorded_at`. Telat → alert admin dulu; eskalasi ke Owner setelah 60 menit; pesan telat ke customer hanya setelah admin menyatakan belum kembali. | Mencegah customer menerima notifikasi telat karena admin lupa input. |
+| DL-67 | Pesan WhatsApp: antrean + kirim manual; struktur siap WA Business API resmi. | Tidak memakai layanan tidak resmi (risiko nomor diblokir). |
+| DL-68 | Ongkos antar: ≤5 km gratis; >5–10 km Rp50.000; >10–20 km Rp100.000; >20 km ditolak sistem (manual). Dihitung dari lokasi unit; penjemputan kembali sudah termasuk. Hybrid: estimasi sistem, admin mengunci angka final. | Tarif/batas dapat diubah di dashboard; di-snapshot per booking. |
+| DL-69 | Dokumen KTP/KK/SIM disimpan di bucket privat; form customer via link sekali pakai berumur pendek. Surat pernyataan dan klausul denda/jaminan harus direview pihak kompeten. | Data pribadi sensitif; kekuatan hukum tanda tangan layar perlu verifikasi. |
+| DL-70 | Daftar Inquiry & Booking memakai 3 tab: **Inquiry** (new_inquiry, under_review, quoted, hold), **Booking** (confirmed → docs_review → ready_for_handover → active → overdue → returned), **Selesai** (completed, cancelled). Pembayaran dilakukan offline saat serah-terima; tidak ada status "menunggu bayar" sebagai syarat. | Permintaan Owner. Form detail yang masuk tetap di tab Inquiry sampai admin menyetujui (usulan; menunggu konfirmasi). |
+| DL-71 | Form (website dan detail): pilih tanggal mulai → muncul jam mulai; tanggal selesai saja, jam selesai = jam mulai. Hitung hari = selisih tanggal (10→12 Jan = 2 hari), minimal 1 hari. Menggantikan hitungan inklusif di harga website. | Konsisten dengan DL-63 (blok 24 jam). Ketersediaan di database masih berbasis tanggal inklusif sampai Fase 8. |
+| DL-72 | `bookings.start_time` + parameter `p_start_time` pada `submit_inquiry` (migrasi 20261220000005, sudah diterapkan). | Jam mulai tersimpan dari form website. |
+| DL-73 | Selama alur sewa v2 masih prototipe, inquiry website dan daftar Inquiry & Booking memakai penyimpanan lokal walau Supabase terpasang (unit, pengaturan tetap dari database). Saklar `VITE_RENTAL_FLOW=db` mengaktifkan jalur database lama; dinyalakan setelah Fase 8. | Menghindari dua daftar berbeda (kartu "data langsung" vs daftar tab). |
+| DL-74 | Review dokumen (KTP/KK/SIM) per dokumen: Sesuai / Tidak sesuai; semua Sesuai ⇒ dokumen disetujui otomatis. "Tidak sesuai" ⇒ admin menulis alasan dan meminta unggah ulang lewat link yang sama (record tetap satu). Mulai sewa (Aktif) wajib centang verifikasi serah-terima (wajah cocok KTP asli, dokumen asli diperiksa). | Fase 3. Prototipe menyimpan file di IndexedDB browser; Fase 8 memakai bucket privat + link berumur pendek. |
+
+## DL-75 — Surat pernyataan: draf, tanda tangan layar, syarat mulai sewa (Fase 4)
+- Teks surat & T&C (`src/lib/agreement.ts`) adalah **DRAF versi `draf-0.2`, belum direview hukum**; angka (toleransi, denda, jaminan, ongkos antar) diambil dari konstanta aturan, bukan diketik ulang.
+- Tanda tangan digambar di layar (canvas) saat serah-terima; yang disimpan: gambar, versi teks, SHA-256 isi surat, waktu (WIB), user-agent. Kekuatan hukum tanda tangan elektronik **perlu verifikasi**.
+- Status Aktif (mulai sewa) kini mensyaratkan surat sudah ditandatangani. Cetak/simpan PDF lewat dialog cetak browser (tanpa dependensi baru).
+- Customer dapat membaca T&C dari form detail sebelum menyetujui.
+
+## DL-76 — Fase 5: jaminan motor & konfirmasi mulai sewa
+- Jaminan (sewa >3 hari) dicatat lewat form: merek/tipe, plat, nama pemilik STNK, kondisi, foto opsional, "STNK asli diperiksa". Wajib sebelum Siap Serah-Terima.
+- "Submit: mulai sewa" membuka konfirmasi (jam mulai = saat ditekan, jam selesai dihitung ulang, jaminan, total yang diterima).
+- Status Selesai ditolak selama jaminan belum dicentang "dikembalikan ke customer".
+- Tidak ada deposit tunai (keputusan Owner DL-65). Surat pernyataan ditunda penyusunannya; kerangka teknis sudah ada.
+
+## DL-77 — Fase 6: antrian notifikasi WhatsApp
+- Jadwal (fungsi murni `src/lib/notify.ts`): pesan "sewa dimulai", T-3 jam, T-1 jam ("mau diperpanjang?"), terlambat, dan terima kasih. Pesan sudah dikirim/dilewati tidak muncul lagi.
+- Sesuai aturan Owner: pesan terlambat HANYA masuk antrian setelah admin menekan "Belum kembali"; sebelum itu hanya admin yang diingatkan (kartu kuning).
+- Pengiriman manual (tombol membuka wa.me dengan pesan terisi, Salin, Lewati). `WaSender` adalah titik sambung WhatsApp Business API resmi; aturan jadwal tidak berubah saat diganti.
+- Antrian dihitung ulang tiap 30 detik saat halaman admin terbuka. Belum ada pengiriman otomatis di latar belakang (butuh server + WA API, Fase 8). Isi pesan belum direview Owner.
+
+## DL-78 — Fase 7: alur pengembalian
+- Peringatan admin pada jam selesai + 30 menit; **eskalasi ke Owner** 60 menit setelahnya bila admin belum bertindak (`returnAlert`). Admin memilih "Belum kembali" (status Terlambat, pesan terlambat masuk antrian) atau "Sudah kembali: catat".
+- Waktu kembali yang diinput = waktu sebenarnya (bukan waktu klik); ditolak bila sebelum sewa dimulai atau di masa depan. Denda disimpan saat submit.
+- Koreksi waktu kembali: wajib alasan, tercatat (dari → ke, alasan, kapan), denda dihitung ulang, tidak mengirim pesan ke customer.
+- Batasan: eskalasi hanya tampil di layar admin yang terbuka; belum ada notifikasi push/WA ke Owner (Fase 8, butuh server). Peran Owner vs admin belum dibedakan di prototipe lokal.
+
+## DL-79 — Dashboard untuk HP & tablet (dipakai saat serah-terima)
+- Daftar Inquiry & Booking berupa kartu di layar ≤1100px (status & nilai terlihat tanpa menggeser tabel); filter dilipat di tombol "Filter".
+- Modal detail: tidak lagi melebar keluar layar; di HP stepper hanya menampilkan langkah sekarang, tombol aksi satu kolom penuh (aksi utama di atas), target sentuh ≥42px.
+- Surat pernyataan: di layar kecil dibaca satu alur scroll, kolom tanda tangan 200px.
+- Tombol "Tambah Booking Manual" (demo, tidak tersambung) dan catatan kaki dihapus agar sederhana.
+- Belum diuji di perangkat nyata (tanda tangan jari, Safari iOS).

@@ -4,7 +4,7 @@ import { Badge, Button, Card, Check, DataTable, Field, Modal, useToast, type Ton
 import { fmtDate, fmtRp } from "./mock";
 
 interface Row {
-  id: string; code: string; requested_vehicle: string; vehicle_id: string | null; start_date: string; end_date: string; service: "self_drive" | "with_driver";
+  id: string; code: string; requested_vehicle: string; vehicle_id: string | null; start_date: string; start_time: string | null; end_date: string; service: "self_drive" | "with_driver";
   status: string; customer_notes: string | null; created_at: string; customers: { name: string; whatsapp: string } | null;
   quoted_amount: number | null; partner_cost_total: number | null; owner_confirmed_at: string | null; partner_paid_at: string | null;
   vehicle_blocks: { kind: string; expires_at: string | null; released_at: string | null }[];
@@ -37,7 +37,7 @@ export function LiveInquiries() {
     await supabase!.rpc("release_expired_holds"); // lepas hold kedaluwarsa (lazy)
     const [b, v] = await Promise.all([
       supabase!.from("bookings")
-        .select("id, code, requested_vehicle, vehicle_id, start_date, end_date, service, status, customer_notes, created_at, quoted_amount, partner_cost_total, owner_confirmed_at, partner_paid_at, customers(name, whatsapp), vehicle_blocks(kind, expires_at, released_at)")
+        .select("id, code, requested_vehicle, vehicle_id, start_date, end_date, service, status, customer_notes, created_at, quoted_amount, partner_cost_total, owner_confirmed_at, partner_paid_at, customers(name, whatsapp), start_time, vehicle_blocks(kind, expires_at, released_at)")
         .in("status", LIST).order("created_at", { ascending: false }).limit(200),
       supabase!.from("vehicles").select("id, name, plate, ownership, price_per_day, partner_cost_per_day").order("sort_order").order("created_at"),
     ]);
@@ -92,7 +92,7 @@ export function LiveInquiries() {
               <option value="">— Pilih unit —</option>
               {units.map((u) => <option key={u.id} value={u.id}>{u.name}{u.plate ? ` · ${u.plate}` : ""}</option>)}
             </select><small className="adm-sub">Diminta: {r.requested_vehicle}</small></>) },
-          { key: "d", header: "Tanggal", render: (r) => `${fmtDate(r.start_date)} – ${fmtDate(r.end_date)}` },
+          { key: "d", header: "Tanggal", render: (r) => `${fmtDate(r.start_date)}${r.start_time ? ` ${r.start_time.slice(0, 5)}` : ""} – ${fmtDate(r.end_date)}` },
           { key: "s", header: "Layanan", render: (r) => (r.service === "with_driver" ? "Dengan Sopir" : "Self-drive") },
           { key: "x", header: "Catatan", render: (r) => r.customer_notes || "—" },
           { key: "st", header: "Status", render: (r) => (

@@ -3,6 +3,11 @@ import type { InquiryValues } from "./validation";
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const backendConfigured = Boolean(URL_ && KEY);
+/**
+ * Alur sewa v2 (inquiry → form detail → review) sementara berjalan di penyimpanan LOKAL browser (prototipe),
+ * walau Supabase terpasang untuk unit/pengaturan. Set VITE_RENTAL_FLOW=db hanya setelah Fase 8 (integrasi) selesai.
+ */
+export const flowDb = backendConfigured && import.meta.env.VITE_RENTAL_FLOW === "db";
 
 export type InquiryErrorCode = "invalid" | "rate_limited" | "network";
 export class InquiryError extends Error {
@@ -20,7 +25,15 @@ const utm = (): Record<string, string> => {
 
 /** Mengirim inquiry ke Supabase (RPC submit_inquiry). Tanpa env → mode demo (tidak ada data terkirim). */
 export async function submitInquiry(v: InquiryValues, vehicleLabel: string, honeypot: string, vehicleId = ""): Promise<{ code: string; demo: boolean }> {
-  if (!backendConfigured) { await new Promise((r) => setTimeout(r, 1200)); return { code: "DEMO", demo: true }; }
+  if (!flowDb) {
+    await new Promise((r) => setTimeout(r, 600));
+    // Demo: simpan ke penyimpanan lokal prototipe agar alur form detail bisa dicoba.
+    const { createInquiry } = await import("../admin/rentalStore");
+    const { catalog } = await import("./catalog");
+    const car = catalog.vehicles.find((x) => x.id === vehicleId);
+    const saved = createInquiry({ name: v.name, whatsapp: v.phone, vehicleId, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, startTime: v.startTime || "09:00", endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
+    return { code: saved?.code ?? "DEMO", demo: true };
+  }
   let res: Response;
   try {
     res = await fetch(`${URL_}/rest/v1/rpc/submit_inquiry`, {
@@ -28,7 +41,7 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
       headers: { "Content-Type": "application/json", apikey: KEY!, Authorization: `Bearer ${KEY}` },
       body: JSON.stringify({
         p_name: v.name, p_whatsapp: v.phone, p_vehicle: vehicleLabel, p_start: v.startDate, p_end: v.endDate,
-        p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_website: honeypot, p_source: utm(),
+        p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_start_time: v.startTime || null, p_website: honeypot, p_source: utm(),
         ...(UUID.test(vehicleId) ? { p_vehicle_id: vehicleId } : {}),
       }),
     });
