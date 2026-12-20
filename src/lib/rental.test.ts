@@ -65,10 +65,15 @@ describe("guard transisi", () => {
     expect(canTransition(r, "ready_for_handover", [r]).ok).toBe(false);
     const r2 = { ...r, docsApproved: true };
     expect(canTransition(r2, "ready_for_handover", [r2]).ok).toBe(false);
-    const r3 = { ...r2, deliveryLocked: true };
+    const r3 = { ...r2, deliveryLocked: true, handoverVerified: true };
     expect(canTransition(r3, "ready_for_handover", [r3]).ok).toBe(true);
     const long = { ...r3, endAt: "2030-01-15T09:00" };
     expect(canTransition(long, "ready_for_handover", [long]).ok).toBe(false);
+  });
+  it("mulai sewa butuh verifikasi serah-terima", () => {
+    const r = { ...base, status: "ready_for_handover" as const, docsApproved: true, handoverVerified: false };
+    expect(canTransition(r, "active", [r]).ok).toBe(false);
+    expect(canTransition({ ...r, handoverVerified: true }, "active", [r]).ok).toBe(true);
   });
   it("returned butuh waktu kembali", () => {
     const r = { ...base, status: "active" as const };

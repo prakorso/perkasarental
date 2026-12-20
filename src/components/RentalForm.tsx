@@ -3,6 +3,7 @@ import { catalog } from "../lib/catalog";
 import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral } from "../lib/rental";
 import { formatRupiah, normalizePhone } from "../lib/format";
 import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
+import { saveDoc } from "../lib/docStore";
 import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
 import { TimeField } from "./TimeField";
@@ -57,7 +58,7 @@ export function RentalForm() {
     if (f.size > MAX_MB * 1024 * 1024) return setFileErr((p) => ({ ...p, [k]: `Ukuran maksimal ${MAX_MB} MB.` }));
     setFileErr((p) => ({ ...p, [k]: undefined })); setFiles((p) => ({ ...p, [k]: f }));
   }
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault(); setSubmitted(true); setFail("");
     if (Object.keys(errors).length || Object.values(fileErr).some(Boolean)) return;
     const r = submitRentalForm({
@@ -66,6 +67,7 @@ export function RentalForm() {
       docs: { ktp: files.ktp!.name, kk: files.kk!.name, sim: files.sim!.name }, ref: pre ? ref : undefined,
     });
     if (!r.ok) return setFail(r.reason);
+    try { await Promise.all(DOCS.map(([k]) => saveDoc(r.rentalCode, k, files[k]!))); } catch { /* prototipe: pratinjau dokumen tidak tersedia */ }
     setDone(r);
   }
 
@@ -84,6 +86,7 @@ export function RentalForm() {
         ) : (
           <form noValidate onSubmit={onSubmit} className="rform__form">
             <h1>Form Booking</h1>
+            {pre?.rejectReason && <p className="rform__warn" role="status">Dokumen perlu diperbaiki: {pre.rejectReason}. Unggah ulang file yang sesuai.</p>}
             {ref && !pre && <p className="rform__warn" role="status">Permintaan {ref} tidak ditemukan di browser ini (prototipe menyimpan data per browser). Buka link dari browser yang sama dengan dashboard, atau isi form ini dari awal.</p>}
             <p className="rform__lead">{pre ? `Permintaan ${ref}: data awalmu sudah terisi. Tambahkan alamat dan dokumen.` : "Lengkapi data di bawah ini. Dokumen dikirim lewat form ini, bukan lewat chat."}</p>
 

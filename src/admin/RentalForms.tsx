@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
-import { Badge, Button, Check, Field, Modal, useToast, type Tone } from "./ui";
+import { useEffect, useMemo, useState } from "react";
+import { Badge, Button, Check, Field, Info, Modal, useToast, type Tone } from "./ui";
 import { vehicles } from "./mock";
 import { fmtRp } from "./mock";
 import { patchRental, transition, useRentalState, type Rental } from "./rentalStore";
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
+import { getDoc } from "../lib/docStore";
 
 const TONE: Partial<Record<RentalStatus, Tone>> = { new_inquiry: "blue", under_review: "amber", quoted: "gray", waiting_payment: "amber", confirmed: "green", docs_review: "amber", ready_for_handover: "blue", active: "green", overdue: "red", returned: "gray", completed: "gray", cancelled: "gray" };
 export const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
@@ -60,7 +61,8 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
           <Field label="Jarak final (km)" hint={`Alamat: ${r.address}`}><div style={{ display: "flex", gap: 8 }}><input type="number" min={0} step="0.1" value={km} disabled={r.deliveryLocked} onChange={(e) => setKm(e.target.value)} />{!r.deliveryLocked && <Button variant="outline" onClick={lock}>Kunci</Button>}</div></Field>
         )}
         {r.address && r.deliveryLocked && <p className="adm-margin is-good" style={{ gridColumn: "1 / -1" }}>Ongkos antar terkunci: {fmtRp(r.deliveryFee ?? 0)} ({r.distanceKm} km) <Button variant="ghost" onClick={() => patchRental(r.id, { deliveryLocked: false }, "Kunci ongkos dibuka.")}>Buka</Button></p>}
-        <Check full label="Dokumen customer disetujui" hint="Placeholder: nanti diganti layar review KTP/KK/SIM (Fase 3)." checked={r.docsApproved} onChange={(v) => patchRental(r.id, { docsApproved: v }, v ? "Dokumen ditandai disetujui." : "Persetujuan dokumen dicabut.")} />
+        {r.docs ? <DocsReview r={r} name={c?.name ?? ""} /> : <Check full label="Dokumen customer disetujui" hint="Booking tanpa form detail (input manual)." checked={r.docsApproved} onChange={(v) => patchRental(r.id, { docsApproved: v }, v ? "Dokumen ditandai disetujui." : "Persetujuan dokumen dicabut.")} />}
+        {r.status === "ready_for_handover" && <Check full label="Verifikasi serah-terima selesai" hint="Wajah customer cocok dengan KTP asli, dan KTP/SIM asli sudah diperiksa langsung." checked={!!r.handoverVerified} onChange={(v) => patchRental(r.id, { handoverVerified: v }, v ? "Verifikasi serah-terima dicentang." : "Verifikasi serah-terima dicabut.")} />}
         {needsCollateral(r.startAt, r.endAt) && <Check full label="Jaminan motor dicatat" hint="Sewa lebih dari 3 hari. Placeholder: nanti diganti form jaminan (Fase 5)." checked={r.collateralRecorded} onChange={(v) => patchRental(r.id, { collateralRecorded: v }, v ? "Jaminan motor dicatat." : "Catatan jaminan dicabut.")} />}
         {(r.status === "active" || r.status === "overdue") && (
           <Field label="Waktu unit kembali" hint="Waktu sebenarnya unit kembali. Denda dihitung dari waktu ini."><input type="datetime-local" value={retAt} onChange={(e) => setRetAt(e.target.value)} /></Field>
@@ -86,3 +88,56 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
   );
 }
 
+
+const DOC_LABEL = { ktp: "KTP", kk: "Kartu Keluarga", sim: "SIM" } as const;
+type DocKind = keyof typeof DOC_LABEL;
+
+/** Review dokumen: lihat KTP/KK/SIM, tandai sesuai/tidak sesuai, minta unggah ulang dengan alasan. */
+function DocsReview({ r, name }: { r: Rental; name: string }) {
+  const toast = useToast();
+  const [urls, setUrls] = useState<Partial<Record<DocKind, { url: string; pdf: boolean }>>>({});
+  const [reason, setReason] = useState("");
+  const review = r.docReview ?? { ktp: "pending", kk: "pending", sim: "pending" };
+  useEffect(() => {
+    let live = true; const made: string[] = [];
+    (Object.keys(DOC_LABEL) as DocKind[]).forEach(async (k) => {
+      const b = await getDoc(r.code, k);
+      if (b && live) { const url = URL.createObjectURL(b); made.push(url); setUrls((p) => ({ ...p, [k]: { url, pdf: b.type === "application/pdf" } })); }
+    });
+    return () => { live = false; made.forEach((u) => URL.revokeObjectURL(u)); };
+  }, [r.code, r.docs]);
+  const mark = (k: DocKind, v: "ok" | "rejected" | "pending") => {
+    const next = { ...review, [k]: v };
+    const all = (Object.keys(DOC_LABEL) as DocKind[]).every((x) => next[x] === "ok");
+    patchRental(r.id, { docReview: next, docsApproved: all }, `${DOC_LABEL[k]} ditandai ${v === "ok" ? "sesuai" : v === "rejected" ? "tidak sesuai" : "belum diperiksa"}${all ? ". Semua dokumen disetujui." : "."}`);
+  };
+  const anyRejected = (Object.keys(DOC_LABEL) as DocKind[]).some((k) => review[k] === "rejected");
+  const askAgain = async () => {
+    if (reason.trim().length < 3) return toast("Tulis alasan singkat agar customer tahu apa yang diperbaiki.");
+    patchRental(r.id, { docRejectReason: reason.trim(), docsApproved: false }, `Dokumen diminta diunggah ulang: ${reason.trim()}`);
+    const msg = `Halo Kak ${name}, dokumen bookingmu perlu diperbaiki: ${reason.trim()}. Silakan unggah ulang lewat link ini: ${detailLink(r)}`;
+    try { await navigator.clipboard.writeText(msg); toast("Pesan WA minta unggah ulang disalin."); } catch { toast(detailLink(r)); }
+    setReason("");
+  };
+  return (
+    <div style={{ gridColumn: "1 / -1" }} className="adm-docs">
+      <p className="adm-sub" style={{ margin: "0 0 8px" }}>Dokumen customer <Info text="Cek: nama sesuai, foto jelas dan tidak terpotong, SIM masih berlaku, KK memuat nama customer." />{r.docRejectReason && <> · <strong className="is-red">Menunggu unggah ulang</strong></>}</p>
+      <div className="adm-docs__grid">
+        {(Object.keys(DOC_LABEL) as DocKind[]).map((k) => (
+          <div key={k} className="adm-docs__item">
+            <strong>{DOC_LABEL[k]}</strong>
+            {urls[k] ? (urls[k]!.pdf ? <a className="adm-link" href={urls[k]!.url} target="_blank" rel="noreferrer">Buka PDF</a> : <a href={urls[k]!.url} target="_blank" rel="noreferrer"><img src={urls[k]!.url} alt={`Pratinjau ${DOC_LABEL[k]}`} /></a>) : <small className="adm-sub">{r.docs?.[k]} (pratinjau tidak tersedia)</small>}
+            <div className="adm-docs__act">
+              <Button variant={review[k] === "ok" ? "primary" : "outline"} onClick={() => mark(k, review[k] === "ok" ? "pending" : "ok")}>Sesuai</Button>
+              <Button variant={review[k] === "rejected" ? "danger" : "outline"} onClick={() => mark(k, review[k] === "rejected" ? "pending" : "rejected")}>Tidak sesuai</Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {anyRejected && (
+        <div className="adm-docs__ask"><input placeholder="Alasan, mis. foto KTP buram" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} /><Button onClick={askAgain}>Minta unggah ulang</Button></div>
+      )}
+      {r.docsApproved && <p className="adm-margin is-good">Semua dokumen disetujui.</p>}
+    </div>
+  );
+}
