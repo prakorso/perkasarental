@@ -106,3 +106,28 @@ describe("jaminan dikembalikan sebelum selesai", () => {
     expect(canTransition({ ...r, collateralPending: false } as never, "completed", []).ok).toBe(true);
   });
 });
+
+import { dueNotifications, notifText } from "./notify";
+describe("antrian notifikasi WA", () => {
+  const base = { id: "1", code: "RN-0001", status: "active", startedAt: "2027-01-01T09:00", endAt: "2027-01-03T09:00" };
+  const ctx = () => ({ name: "Agus", unit: "Avanza" });
+  const kinds = (now: string, over = {}) => dueNotifications([{ ...base, ...over }], ctx, now).map((d) => d.kind);
+  it("jadwal t-3 jam dan t-1 jam", () => {
+    expect(kinds("2027-01-01T09:00")).toEqual(["start"]);
+    expect(kinds("2027-01-03T05:59")).toEqual(["start"]);
+    expect(kinds("2027-01-03T06:00")).toEqual(["start", "t3h"]);
+    expect(kinds("2027-01-03T08:00")).toEqual(["start", "t3h", "t1h"]);
+  });
+  it("pesan terlambat hanya setelah admin konfirmasi belum kembali", () => {
+    expect(kinds("2027-01-03T10:00")).toEqual(["start"]);
+    expect(kinds("2027-01-03T10:00", { lateConfirmed: true })).toEqual(["start", "late"]);
+    expect(kinds("2027-01-03T09:10", { lateConfirmed: true })).toEqual(["start"]);
+  });
+  it("tidak mengulang yang sudah dikirim/dilewati", () => {
+    expect(kinds("2027-01-03T08:00", { notif: { start: { at: "x", state: "sent" }, t3h: { at: "x", state: "skipped" } } })).toEqual(["t1h"]);
+  });
+  it("terima kasih setelah kembali; teks memuat nama dan unit", () => {
+    expect(kinds("2027-01-03T10:00", { status: "returned", returnedAt: "2027-01-03T09:05" })).toEqual(["thanks"]);
+    expect(notifText("t1h", base, { name: "Agus", unit: "Avanza" })).toContain("Agus");
+  });
+});

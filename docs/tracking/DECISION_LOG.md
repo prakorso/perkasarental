@@ -106,3 +106,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - "Submit: mulai sewa" membuka konfirmasi (jam mulai = saat ditekan, jam selesai dihitung ulang, jaminan, total yang diterima).
 - Status Selesai ditolak selama jaminan belum dicentang "dikembalikan ke customer".
 - Tidak ada deposit tunai (keputusan Owner DL-65). Surat pernyataan ditunda penyusunannya; kerangka teknis sudah ada.
+
+## DL-77 — Fase 6: antrian notifikasi WhatsApp
+- Jadwal (fungsi murni `src/lib/notify.ts`): pesan "sewa dimulai", T-3 jam, T-1 jam ("mau diperpanjang?"), terlambat, dan terima kasih. Pesan sudah dikirim/dilewati tidak muncul lagi.
+- Sesuai aturan Owner: pesan terlambat HANYA masuk antrian setelah admin menekan "Belum kembali"; sebelum itu hanya admin yang diingatkan (kartu kuning).
+- Pengiriman manual (tombol membuka wa.me dengan pesan terisi, Salin, Lewati). `WaSender` adalah titik sambung WhatsApp Business API resmi; aturan jadwal tidak berubah saat diganti.
+- Antrian dihitung ulang tiap 30 detik saat halaman admin terbuka. Belum ada pengiriman otomatis di latar belakang (butuh server + WA API, Fase 8). Isi pesan belum direview Owner.

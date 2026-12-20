@@ -4,6 +4,7 @@ import { Badge, BookingBadge, Button, Card, DataTable, Dl, Field, Modal, PayBadg
 import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
+import { WaQueue } from "../WaQueue";
 import { LiveInquiries } from "../LiveInquiries";
 import { RentalDetailModal, StatusBadge, copyDetailLink, detailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
@@ -70,6 +71,7 @@ export function Bookings() {
     <>
       <PageHeader title="Inquiry & Booking" subtitle="Dari permintaan masuk sampai sewa selesai, dalam satu daftar."
         actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button><Button icon="plus" onClick={() => setModal(true)}>Tambah Booking Manual</Button></>} />
+      <WaQueue />
       {flowDb && view === "inquiry" && <LiveInquiries />}
       <Card flush>
         <div className="adm-pad">

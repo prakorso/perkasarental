@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { billedDays, addMinutes, canTransition, fromMs, nextCode, STATUS_LABEL, type RentalStatus } from "../lib/rental";
+import type { NotifKind } from "../lib/notify";
 import { normalizePhone } from "../lib/format";
 
 /**
@@ -18,6 +19,7 @@ export interface Rental {
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
   agreement?: { version: string; hash: string; signedAt: string; signature: string; ua: string };
   collateral?: { model: string; plate: string; owner: string; condition: string; stnkChecked: boolean; photo: boolean; recordedAt: string; returnedAt?: string };
+  lateConfirmed?: boolean; notif?: Partial<Record<NotifKind, { at: string; state: "sent" | "skipped" }>>;
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
 }
 interface State { customers: RCustomer[]; rentals: Rental[] }
@@ -133,5 +135,12 @@ export function transition(id: string, next: RentalStatus, returnedAt?: string):
   patchRental(id, patch, `Status → ${STATUS_LABEL[next]}${next === "active" ? " (sewa dimulai, jam selesai dihitung ulang)" : ""}.`);
   return { ok: true };
 }
+
+export function markNotif(id: string, kind: NotifKind, state: "sent" | "skipped") {
+  const r = state_().rentals.find((x) => x.id === id); if (!r) return;
+  patchRental(id, { notif: { ...r.notif, [kind]: { at: nowLocal(), state } } }, `Notifikasi WA "${kind}" ${state === "sent" ? "dikirim (dibuka di WhatsApp)" : "dilewati"}.`);
+}
+export const confirmLate = (id: string) => patchRental(id, { lateConfirmed: true }, "Admin menyatakan unit belum kembali. Pesan terlambat masuk antrian WA.");
+const state_ = () => state;
 
 export function resetRentalDemo() { commit({ customers: [], rentals: [] }); }
