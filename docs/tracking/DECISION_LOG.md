@@ -96,7 +96,7 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 | DL-74 | Review dokumen (KTP/KK/SIM) per dokumen: Sesuai / Tidak sesuai; semua Sesuai ⇒ dokumen disetujui otomatis. "Tidak sesuai" ⇒ admin menulis alasan dan meminta unggah ulang lewat link yang sama (record tetap satu). Mulai sewa (Aktif) wajib centang verifikasi serah-terima (wajah cocok KTP asli, dokumen asli diperiksa). | Fase 3. Prototipe menyimpan file di IndexedDB browser; Fase 8 memakai bucket privat + link berumur pendek. |
 
 ## DL-75 — Surat pernyataan: draf, tanda tangan layar, syarat mulai sewa (Fase 4)
-- Teks surat & T&C (`src/lib/agreement.ts`) adalah **DRAF versi `draf-0.1`, belum direview hukum**; angka (toleransi, denda, jaminan, ongkos antar) diambil dari konstanta aturan, bukan diketik ulang.
+- Teks surat & T&C (`src/lib/agreement.ts`) adalah **DRAF versi `draf-0.2`, belum direview hukum**; angka (toleransi, denda, jaminan, ongkos antar) diambil dari konstanta aturan, bukan diketik ulang.
 - Tanda tangan digambar di layar (canvas) saat serah-terima; yang disimpan: gambar, versi teks, SHA-256 isi surat, waktu (WIB), user-agent. Kekuatan hukum tanda tangan elektronik **perlu verifikasi**.
 - Status Aktif (mulai sewa) kini mensyaratkan surat sudah ditandatangani. Cetak/simpan PDF lewat dialog cetak browser (tanpa dependensi baru).
 - Customer dapat membaca T&C dari form detail sebelum menyetujui.

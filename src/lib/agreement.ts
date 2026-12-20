@@ -6,7 +6,7 @@ import { formatRupiah } from "./format";
  * STATUS: DRAF untuk prototipe — BELUM direview pihak hukum. Jangan dipakai untuk sewa sungguhan
  * sebelum direview dan sebelum Owner menetapkan butir bertanda "keputusan Owner" di docs/product/RENTAL_FLOW_V2.md.
  */
-export const AGREEMENT_VERSION = "draf-0.1";
+export const AGREEMENT_VERSION = "draf-0.2";
 
 export interface Section { title: string; paragraphs: string[] }
 export interface AgreementInput {
@@ -23,7 +23,8 @@ export function termsSections(): Section[] {
     { title: "Masa sewa dan keterlambatan", paragraphs: [
       "Sewa dihitung per blok 24 jam sejak jam mulai. Unit dikembalikan pada jam yang sama dengan jam mulai di hari terakhir.",
       `Keterlambatan sampai ${LATE_TOLERANCE_MIN} menit tidak dikenai denda. Setelah itu dikenai denda ${pct}% dari tarif harian untuk setiap jam keterlambatan (dibulatkan ke atas). Keterlambatan ${LATE_FULL_DAY_HOURS} jam atau lebih dihitung tambah 1 hari sewa penuh.`,
-      "Perpanjangan harus diajukan sebelum waktu sewa habis dan disetujui admin.",
+      "Perpanjangan harus diajukan sebelum waktu sewa habis dan disetujui admin sesuai ketersediaan unit. Selama belum disetujui, keterlambatan tetap dihitung.",
+      "Jika unit belum kembali dan penyewa tidak dapat dihubungi, Perkasa Rent berhak menghubungi kontak yang tertera dan menempuh langkah yang wajar untuk menarik kembali unit.",
     ] },
     { title: "Pembayaran", paragraphs: ["Pembayaran dilakukan saat serah-terima unit, meliputi biaya sewa, ongkos antar, dan biaya lain yang telah disepakati. Denda dan biaya tambahan dibayar saat unit dikembalikan."] },
     { title: "Pengantaran dan penjemputan", paragraphs: [
@@ -37,7 +38,13 @@ export function termsSections(): Section[] {
     { title: "Jaminan untuk sewa lebih dari 3 hari", paragraphs: ["Sewa lebih dari 3 hari wajib menyerahkan jaminan berupa 1 unit sepeda motor. Jaminan dicatat saat serah-terima dan dikembalikan setelah unit dikembalikan dan seluruh kewajiban penyewa diselesaikan."] },
     { title: "Larangan", paragraphs: [
       "Unit tidak boleh disewakan kembali, dipindahtangankan, atau dikemudikan orang lain tanpa izin (untuk layanan tanpa sopir), dan tidak boleh dipakai untuk kegiatan melanggar hukum atau balapan.",
-      "Bahan bakar, tol, parkir, dan denda lalu lintas selama masa sewa menjadi tanggungan penyewa.",
+      "Bahan bakar, tol, parkir, dan denda lalu lintas selama masa sewa menjadi tanggungan penyewa. Untuk layanan dengan sopir, tarif sopir tidak termasuk bahan bakar, tol, dan parkir.",
+    ] },
+    { title: "Pengakhiran sewa", paragraphs: [
+      "Perkasa Rent berhak menolak serah-terima atau mengakhiri sewa dan menarik kembali unit bila dokumen tidak sesuai atau tidak asli, verifikasi gagal, atau penyewa melanggar ketentuan surat ini.",
+    ] },
+    { title: "Penyelesaian perselisihan", paragraphs: [
+      "Perselisihan diselesaikan terlebih dahulu secara musyawarah. Surat ini tunduk pada hukum Republik Indonesia.",
     ] },
     { title: "Data pribadi", paragraphs: ["Data dan dokumen penyewa (KTP, KK, SIM, alamat, nomor WhatsApp) dipakai untuk verifikasi dan administrasi sewa, dan hanya diakses oleh tim yang berwenang."] },
   ];
