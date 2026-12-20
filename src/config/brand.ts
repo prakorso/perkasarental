@@ -1,6 +1,10 @@
+import logoLight from "../assets/logo-light.webp";
+import logoDark from "../assets/logo-dark.webp";
+
 /**
  * Konfigurasi brand — SATU-SATUNYA tempat identitas brand didefinisikan.
- * Branding belum final: semua nilai di bawah ini PLACEHOLDER sementara.
+ * Identitas visual mengikuti Perkasa Rent Visual Brand Guidelines 2026 (logo, #E2010F/#171717/#FFFFFF, Sora + Inter).
+ * Nomor WhatsApp, email, lokasi, dan tautan sosial masih PLACEHOLDER.
  * Ganti nilai di sini (dan file logo di `brandLogo`) tanpa menyentuh komponen.
  */
 export interface SocialLink {
@@ -15,6 +19,8 @@ export interface BrandConfig {
   brandName: string;
   /** URL/aset gambar logo. `null` = tampilkan placeholder berbasis teks dari brandName. */
   brandLogo: string | null;
+  /** Versi logo untuk latar gelap (footer, sidebar admin). */
+  brandLogoInverse: string | null;
   brandTagline: string;
   /** Judul, deskripsi, dan foto hero. `null` pada foto = pakai gambar bawaan. */
   heroTitle: string;
@@ -32,8 +38,9 @@ export interface BrandConfig {
 }
 
 export const brand: BrandConfig = {
-  brandName: "Garasi Perkasa", // nama kerja sementara — belum final
-  brandLogo: null,
+  brandName: "Perkasa Rent",
+  brandLogo: logoLight,
+  brandLogoInverse: logoDark,
   brandTagline: "Layanan sewa mobil terpercaya untuk berbagai kebutuhan perjalanan Anda.",
   heroTitle: "Sewa Mobil Praktis & Terpercaya",
   heroDescription: "Penuhi kebutuhan perjalanan Anda dengan pilihan unit yang nyaman, terawat, dan siap digunakan.",

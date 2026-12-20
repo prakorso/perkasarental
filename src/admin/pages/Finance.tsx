@@ -64,8 +64,8 @@ function Reports() {
         <Kpi icon="car" label="Margin Kotor" value={`${Math.round(((rev - exp) / rev) * 100)}%`} />
       </div>
       <div className="adm-grid adm-grid--main">
-        <Card title="Kinerja Bulanan"><BarChart label="Pendapatan dan biaya 6 bulan" labels={monthly.labels} format={(n) => `${Math.round(n / 1e6)} jt`} series={[{ name: "Pendapatan", color: "#c8101e", values: monthly.revenue }, { name: "Biaya", color: "#17191c", values: monthly.expense }]} /></Card>
-        <Card title="Komposisi Biaya (Jan)"><Donut center={fmtJt(expenseBreakdown.reduce((a, e) => a + e.value, 0))} sub="Total biaya" data={expenseBreakdown.map((e, k) => ({ label: e.label, value: e.value, color: ["#c8101e", "#ee8d93", "#17191c", "#8a8c90", "#cfd0d3"][k] }))} /></Card>
+        <Card title="Kinerja Bulanan"><BarChart label="Pendapatan dan biaya 6 bulan" labels={monthly.labels} format={(n) => `${Math.round(n / 1e6)} jt`} series={[{ name: "Pendapatan", color: "#e2010f", values: monthly.revenue }, { name: "Biaya", color: "#171717", values: monthly.expense }]} /></Card>
+        <Card title="Komposisi Biaya (Jan)"><Donut center={fmtJt(expenseBreakdown.reduce((a, e) => a + e.value, 0))} sub="Total biaya" data={expenseBreakdown.map((e, k) => ({ label: e.label, value: e.value, color: ["#e2010f", "#ee8d93", "#171717", "#8a8c90", "#cfd0d3"][k] }))} /></Card>
       </div>
       <Card title="Rincian Jan 2027" flush>
         <DataTable rows={[

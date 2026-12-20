@@ -14,7 +14,8 @@ export function applySiteSettings(r: Remote) {
   const t = (v?: string | null) => (v && v.trim() ? v.trim() : null);
   brand.brandName = t(r.brand_name) ?? brand.brandName;
   brand.brandTagline = t(r.tagline) ?? brand.brandTagline;
-  brand.brandLogo = t(r.logo_url) ?? brand.brandLogo;
+  const logo = t(r.logo_url);
+  if (logo) { brand.brandLogo = logo; brand.brandLogoInverse = logo; }
   const wa = t(r.whatsapp);
   if (wa) {
     brand.contactWhatsApp = wa;

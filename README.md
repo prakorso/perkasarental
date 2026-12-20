@@ -1,4 +1,4 @@
-# Garasi Perkasa — Customer-Facing Rental Website (Frontend Design Only)
+# Perkasa Rent — Customer-Facing Rental Website (Frontend Design Only)
 
 **Status:** Tahap 1–2 dimulai (branch `feat/backend-foundation`). Form website menyimpan inquiry ke Supabase; CMS memakai login Owner dan menampilkan inquiry langsung. Modul CMS lain masih data contoh. Lihat [`supabase/README.md`](supabase/README.md). Tanpa `.env.local` aplikasi berjalan dalam mode demo.
 

@@ -128,8 +128,8 @@ const wave = (n: number, base: number, amp: number, trend: number, seed: number)
   Array.from({ length: n }, (_, i) => Math.round(base + trend * i + amp * Math.sin(i * 0.9 + seed) + amp * 0.4 * Math.sin(i * 2.3 + seed * 2)));
 export const trafficSeries = { labels: Array.from({ length: 31 }, (_, i) => `${i + 1} Jan`), traffic: wave(31, 330, 70, 4, 1), leads: wave(31, 9, 3, 0.2, 2) };
 export const sources = [
-  { label: "Organic Search", value: 42, color: "#c8101e" }, { label: "Paid Ads", value: 28, color: "#ee8d93" },
-  { label: "Direct", value: 15, color: "#17191c" }, { label: "Social Media", value: 9, color: "#8a8c90" }, { label: "Referral", value: 6, color: "#cfd0d3" },
+  { label: "Organic Search", value: 42, color: "#e2010f" }, { label: "Paid Ads", value: 28, color: "#ee8d93" },
+  { label: "Direct", value: 15, color: "#171717" }, { label: "Social Media", value: 9, color: "#8a8c90" }, { label: "Referral", value: 6, color: "#cfd0d3" },
 ];
 export const sitePages = [
   { title: "Beranda", url: "/", traffic: 5210, leads: 158, status: "Terbit" },
