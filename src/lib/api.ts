@@ -26,7 +26,7 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
     const { createInquiry } = await import("../admin/rentalStore");
     const { catalog } = await import("./catalog");
     const car = catalog.vehicles.find((x) => x.id === vehicleId);
-    const saved = createInquiry({ name: v.name, whatsapp: v.phone, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
+    const saved = createInquiry({ name: v.name, whatsapp: v.phone, requestedVehicle: vehicleLabel, service: v.service === "self-drive" ? "self_drive" : "with_driver", startDate: v.startDate, startTime: v.startTime || "09:00", endDate: v.endDate, dailyRate: car?.pricePerDay ?? 0, driverRate: car?.driverPerDay ?? 0, notes: v.notes });
     return { code: saved?.code ?? "DEMO", demo: true };
   }
   let res: Response;
@@ -36,7 +36,7 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
       headers: { "Content-Type": "application/json", apikey: KEY!, Authorization: `Bearer ${KEY}` },
       body: JSON.stringify({
         p_name: v.name, p_whatsapp: v.phone, p_vehicle: vehicleLabel, p_start: v.startDate, p_end: v.endDate,
-        p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_website: honeypot, p_source: utm(),
+        p_service: v.service === "self-drive" ? "self_drive" : "with_driver", p_notes: v.notes, p_start_time: v.startTime || null, p_website: honeypot, p_source: utm(),
         ...(UUID.test(vehicleId) ? { p_vehicle_id: vehicleId } : {}),
       }),
     });

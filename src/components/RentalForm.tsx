@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { catalog } from "../lib/catalog";
-import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral } from "../lib/rental";
+import { billedDays, DEFAULT_DELIVERY_TIERS, fromMs, isLocalDateTime, needsCollateral, TIME_SLOTS } from "../lib/rental";
 import { formatRupiah, normalizePhone } from "../lib/format";
 import { prefillFromRef, submitRentalForm } from "../admin/rentalStore";
 import { BrandMark } from "./BrandMark";
@@ -20,8 +20,8 @@ export function RentalForm() {
   const ref = q.get("ref") ?? "";
   const pre = useMemo(() => (ref ? prefillFromRef(ref) : null), [ref]);
   const [v, setV] = useState({
-    name: pre?.name ?? "", wa: pre?.whatsapp ?? "", unit: pre ? (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "") : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
-    startAt: pre?.startAt ?? q.get("mulai") ?? "", endAt: pre?.endAt ?? q.get("selesai") ?? "", address: "", mapLink: "", notes: pre?.notes ?? "", agree: false,
+    name: pre?.name ?? "", wa: pre ? `0${pre.whatsapp.slice(2)}` : "", unit: pre ? (catalog.vehicles.find((x) => x.name === pre.requestedVehicle)?.id ?? "") : (q.get("unit") ?? ""), service: (pre?.service ?? "self_drive") as Service,
+    startDate: pre?.startAt.slice(0, 10) ?? "", startTime: pre?.startAt.slice(11) ?? "", endDate: pre?.endAt.slice(0, 10) ?? "", address: "", mapLink: "", notes: pre?.notes ?? "", agree: false,
   });
   const [files, setFiles] = useState<Record<DocKey, File | null>>({ ktp: null, kk: null, sim: null });
   const [fileErr, setFileErr] = useState<Partial<Record<DocKey, string>>>({});
@@ -31,15 +31,20 @@ export function RentalForm() {
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
 
   const unit = catalog.vehicles.find((x) => x.id === v.unit);
-  const days = billedDays(v.startAt, v.endAt);
+  const startAt = v.startDate && v.startTime ? `${v.startDate}T${v.startTime}` : "";
+  const endAt = v.endDate && v.startTime ? `${v.endDate}T${v.startTime}` : "";
+  const days = billedDays(startAt, endAt);
   const perDay = unit ? unit.pricePerDay + (v.service === "with_driver" ? unit.driverPerDay : 0) : 0;
 
   const errors: Record<string, string> = {};
   if (v.name.trim().length < 2) errors.name = "Isi nama lengkap sesuai KTP.";
   if (!normalizePhone(v.wa)) errors.wa = "Nomor WhatsApp belum valid.";
   if (!unit) errors.unit = "Pilih unit.";
-  if (!isLocalDateTime(v.startAt) || v.startAt < now) errors.startAt = "Pilih tanggal dan jam mulai (tidak boleh lampau).";
-  if (!isLocalDateTime(v.endAt) || days < 1) errors.endAt = "Jam selesai harus setelah jam mulai.";
+  if (!v.startDate) errors.startDate = "Pilih tanggal mulai.";
+  else if (!v.startTime) errors.startTime = "Pilih jam mulai.";
+  else if (!isLocalDateTime(startAt) || startAt < now) errors.startDate = "Waktu mulai tidak boleh lampau.";
+  if (!v.endDate) errors.endDate = "Pilih tanggal selesai.";
+  else if (v.startDate && v.endDate <= v.startDate) errors.endDate = "Tanggal selesai harus setelah tanggal mulai (minimal 1 hari).";
   if (v.address.trim().length < 10) errors.address = "Tulis alamat pengantaran selengkapnya.";
   for (const [k, label] of DOCS) if (!files[k]) errors[k] = `Unggah ${label}.`;
   if (!v.agree) errors.agree = "Centang persetujuan untuk melanjutkan.";
@@ -55,7 +60,7 @@ export function RentalForm() {
     e.preventDefault(); setSubmitted(true); setFail("");
     if (Object.keys(errors).length || Object.values(fileErr).some(Boolean)) return;
     const r = submitRentalForm({
-      name: v.name, whatsapp: v.wa, requestedVehicle: unit!.name, service: v.service, startAt: v.startAt, endAt: v.endAt,
+      name: v.name, whatsapp: v.wa, requestedVehicle: unit!.name, service: v.service, startAt, endAt,
       dailyRate: unit!.pricePerDay, driverRate: unit!.driverPerDay, address: v.address, mapLink: v.mapLink, notes: v.notes,
       docs: { ktp: files.ktp!.name, kk: files.kk!.name, sim: files.sim!.name }, ref: pre ? ref : undefined,
     });
@@ -93,8 +98,9 @@ export function RentalForm() {
               <div className="form-grid">
                 <div className="field field--full"><label>Unit</label>
                   <div className="select"><select value={v.unit} onChange={(e) => set("unit", e.target.value)}><option value="">Pilih unit</option>{catalog.vehicles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select><Icon name="chevron" size={18} /></div>{err("unit")}</div>
-                <div className="field"><label>Mulai (tanggal & jam)</label><input type="datetime-local" min={now} value={v.startAt} onChange={(e) => set("startAt", e.target.value)} />{err("startAt")}</div>
-                <div className="field"><label>Selesai (tanggal & jam)</label><input type="datetime-local" min={v.startAt || now} value={v.endAt} onChange={(e) => set("endAt", e.target.value)} />{err("endAt")}</div>
+                <div className="field"><label>Tanggal mulai</label><input type="date" min={now.slice(0, 10)} value={v.startDate} onChange={(e) => setV((p) => ({ ...p, startDate: e.target.value, endDate: p.endDate && p.endDate <= e.target.value ? "" : p.endDate }))} />{err("startDate")}</div>
+                {v.startDate && <div className="field"><label>Jam mulai</label><div className="select"><select value={v.startTime} onChange={(e) => set("startTime", e.target.value)}><option value="">Pilih jam</option>{TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}</select><Icon name="chevron" size={18} /></div>{err("startTime")}</div>}
+                <div className="field field--full"><label>Tanggal selesai</label><input type="date" min={v.startDate ? new Date(Date.parse(`${v.startDate}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : now.slice(0, 10)} value={v.endDate} onChange={(e) => set("endDate", e.target.value)} />{v.startTime && <small>Unit dikembalikan pukul {v.startTime}, sama dengan jam mulai.</small>}{err("endDate")}</div>
               </div>
               <fieldset className="service"><legend>Layanan</legend>
                 <div className="service__opts">
@@ -108,7 +114,11 @@ export function RentalForm() {
 
             <section className="rform__card">
               <h2>3. Pengantaran</h2>
-              <p className="rform__hint">Unit selalu diantar ke alamatmu dan dijemput kembali. Ongkos: sampai 5 km gratis, di atas 5–10 km {formatRupiah(DEFAULT_DELIVERY_TIERS[1].fee)}, di atas 10–20 km {formatRupiah(DEFAULT_DELIVERY_TIERS[2].fee)}. Di atas 20 km dihitung manual oleh admin.</p>
+              <p className="rform__hint">Unit diantar dan dijemput kembali ke alamatmu. Ongkos antar sesuai jarak:</p>
+              <ul className="rform__tiers" aria-label="Ongkos antar">
+                {DEFAULT_DELIVERY_TIERS.map((t, i) => <li key={t.upToKm}><span>{i === 0 ? 0 : DEFAULT_DELIVERY_TIERS[i - 1].upToKm}–{t.upToKm} km</span><strong>{t.fee === 0 ? "Gratis" : formatRupiah(t.fee)}</strong></li>)}
+                <li><span>Di atas {DEFAULT_DELIVERY_TIERS[DEFAULT_DELIVERY_TIERS.length - 1].upToKm} km</span><strong>Hubungi admin</strong></li>
+              </ul>
               <div className="form-grid">
                 <div className="field field--full"><label>Alamat lengkap</label><textarea rows={3} value={v.address} onChange={(e) => set("address", e.target.value)} />{err("address")}</div>
                 <div className="field field--full"><label>Link lokasi Google Maps <span className="opt">(opsional)</span></label><input type="url" value={v.mapLink} onChange={(e) => set("mapLink", e.target.value)} placeholder="https://maps.app.goo.gl/…" /></div>
@@ -133,7 +143,7 @@ export function RentalForm() {
                 <ul className="rform__sum">
                   <li><span>Sewa {unit.name}: {days} hari × {formatRupiah(perDay)}</span><strong>{formatRupiah(days * perDay)}</strong></li>
                   <li><span>Ongkos antar</span><strong>Dikonfirmasi admin</strong></li>
-                  {needsCollateral(v.startAt, v.endAt) && <li><span>Sewa lebih dari 3 hari</span><strong>Wajib jaminan 1 unit motor</strong></li>}
+                  {needsCollateral(startAt, endAt) && <li><span>Sewa lebih dari 3 hari</span><strong>Wajib jaminan 1 unit motor</strong></li>}
                 </ul>
               ) : <p className="rform__hint">Pilih unit dan jadwal untuk melihat estimasi.</p>}
               <p className="rform__hint">Harga di atas estimasi. Total final dikonfirmasi admin sebelum unit diantar. Keterlambatan lebih dari 30 menit dikenakan denda sesuai syarat dan ketentuan.</p>

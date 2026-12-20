@@ -64,6 +64,9 @@ export function billedDays(startAt: string, endAt: string): number {
 /** Sewa lebih dari 3 hari (72 jam) wajib jaminan motor. */
 export const needsCollateral = (startAt: string, endAt: string): boolean => billedDays(startAt, endAt) > 3;
 
+/** Pilihan jam per 30 menit untuk form. */
+export const TIME_SLOTS: string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
 /* ---------- ongkos antar ---------- */
 export interface DeliveryTier { upToKm: number; fee: number }
 export const DEFAULT_DELIVERY_TIERS: DeliveryTier[] = [{ upToKm: 5, fee: 0 }, { upToKm: 10, fee: 50000 }, { upToKm: 20, fee: 100000 }];

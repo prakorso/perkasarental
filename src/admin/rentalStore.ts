@@ -86,15 +86,15 @@ export function submitRentalForm(i: FormSubmission): { ok: true; rentalCode: str
   return { ok: true, rentalCode: rental.code, customerCode: customer.code, isNew };
 }
 
-export interface InquiryInput { name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startDate: string; endDate: string; dailyRate: number; driverRate: number; notes: string }
-/** Form permintaan singkat di homepage. Jam default 09:00; jam pasti diisi customer di form detail. */
+export interface InquiryInput { name: string; whatsapp: string; requestedVehicle: string; service: Rental["service"]; startDate: string; startTime: string; endDate: string; dailyRate: number; driverRate: number; notes: string }
+/** Form permintaan singkat di homepage. Jam mulai dari customer; jam selesai = jam mulai. */
 export function createInquiry(i: InquiryInput): { code: string } | null {
   const wa = normalizePhone(i.whatsapp); if (!wa) return null;
   let customer = findCustomerByPhone(i.whatsapp);
   if (!customer) customer = { id: crypto.randomUUID(), code: nextCode("CUS", state.customers.map((c) => c.code)), name: i.name.trim(), whatsapp: wa, createdAt: nowLocal() };
   const rental: Rental = {
     id: crypto.randomUUID(), code: nextCode("RN", state.rentals.map((r) => r.code)), customerId: customer.id, vehicleId: "", service: i.service,
-    startAt: `${i.startDate}T09:00`, endAt: `${i.endDate}T09:00`, dailyRate: i.dailyRate, driverRate: i.driverRate, address: "", distanceKm: null,
+    startAt: `${i.startDate}T${i.startTime}`, endAt: `${i.endDate}T${i.startTime}`, dailyRate: i.dailyRate, driverRate: i.driverRate, address: "", distanceKm: null,
     deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "website",
     notes: i.notes.trim(), createdAt: nowLocal(), requestedVehicle: i.requestedVehicle, events: [{ at: nowLocal(), text: "Permintaan masuk dari form website." }],
   };

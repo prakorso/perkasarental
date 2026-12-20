@@ -12,6 +12,13 @@ export const fmtDT = (s: string) => s.replace("T", " ");
 export const unitName = (id: string) => vehicles.find((v) => v.id === id)?.name ?? "— Belum dipilih —";
 export const rentalTotal = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
 
+/** Salin pesan WA berisi link form detail (terisi otomatis dari permintaan). Mengembalikan teks notifikasi. */
+export async function copyDetailLink(r: Rental, name: string): Promise<string> {
+  const u = `${location.origin}/form-sewa?ref=${r.code}`;
+  const m = `Halo Kak ${name}, terima kasih sudah menghubungi Perkasa Rent. Silakan lengkapi form booking berikut (alamat antar dan upload KTP, KK, SIM): ${u}`;
+  try { await navigator.clipboard.writeText(m); return "Pesan WA dengan link form detail disalin."; } catch { return u; }
+}
+
 export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => void }) {
   const toast = useToast();
   const { rentals, customers } = useRentalState();
@@ -66,7 +73,7 @@ export function RentalDetailModal({ r, onClose }: { r: Rental; onClose: () => vo
         })}
       </div>
       {!r.docs && r.status !== "cancelled" && r.status !== "completed" && (
-        <Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa?ref=${r.code}`; const m = `Halo Kak ${c?.name ?? ""}, terima kasih sudah menghubungi Perkasa Rent. Silakan lengkapi form booking berikut (alamat antar dan upload KTP, KK, SIM): ${u}`; try { await navigator.clipboard.writeText(m); toast("Pesan WA dengan link form detail disalin."); } catch { toast(u); } }}>Salin pesan WA + link form detail</Button>
+        <Button variant="outline" onClick={async () => toast(await copyDetailLink(r, c?.name ?? ""))}>Salin pesan WA + link form detail</Button>
       )}
       <ul className="adm-timeline">{[...r.events].reverse().map((e, i) => <li key={i}><time>{fmtDT(e.at)}</time>{e.text}</li>)}</ul>
     </Modal>

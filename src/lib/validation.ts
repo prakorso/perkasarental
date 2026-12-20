@@ -7,12 +7,13 @@ export interface InquiryValues {
   phone: string;
   vehicleId: string;
   startDate: string; // yyyy-mm-dd
+  startTime: string; // HH:mm (jam selesai = jam mulai)
   endDate: string;
   service: ServiceType;
   notes: string;
 }
 
-export type InquiryErrors = Partial<Record<"name" | "phone" | "vehicleId" | "startDate" | "endDate", string>>;
+export type InquiryErrors = Partial<Record<"name" | "phone" | "vehicleId" | "startDate" | "startTime" | "endDate", string>>;
 
 /** yyyy-mm-dd untuk tanggal lokal (bukan UTC). */
 export function toISODate(d: Date): string {
@@ -28,7 +29,8 @@ export function validateInquiry(v: InquiryValues, today: string, knownVehicleIds
   if (!v.vehicleId || !knownVehicleIds.includes(v.vehicleId)) e.vehicleId = "Pilih unit kendaraan.";
   if (!v.startDate) e.startDate = "Tanggal mulai wajib diisi.";
   else if (v.startDate < today) e.startDate = "Tanggal mulai tidak boleh sebelum hari ini.";
+  if (v.startDate && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.startTime)) e.startTime = "Pilih jam mulai.";
   if (!v.endDate) e.endDate = "Tanggal selesai wajib diisi.";
-  else if (v.startDate && v.endDate < v.startDate) e.endDate = "Tanggal selesai tidak boleh sebelum tanggal mulai.";
+  else if (v.startDate && v.endDate <= v.startDate) e.endDate = "Tanggal selesai harus setelah tanggal mulai (minimal 1 hari).";
   return e;
 }

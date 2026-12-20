@@ -279,3 +279,7 @@ h1 { font-weight: 800; }
 .rform input[type="datetime-local"], .rform input[type="url"], .rform input:not([type]) { width: 100%; min-height: 46px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: .9rem; }
 .rform input[type="file"] { padding: 8px 0; }
 .rform small { display: block; margin-top: 4px; color: #55575b; }
+.field__hint { margin-top: 5px; font-size: .78rem; color: #55575b; }
+.rform__tiers { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.rform__tiers li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fafafa; font-size: .8rem; }
+.rform__tiers strong { font-size: .88rem; }

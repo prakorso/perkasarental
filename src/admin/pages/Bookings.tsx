@@ -5,14 +5,14 @@ import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, bookings, bookingById, customerById, customers, fmtDate, fmtRp, nights, vehicleById, vehicles, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { LiveInquiries } from "../LiveInquiries";
-import { RentalDetailModal, StatusBadge, fmtDT, rentalTotal, unitName } from "../RentalForms";
+import { RentalDetailModal, StatusBadge, copyDetailLink, fmtDT, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
 import { backendConfigured } from "../supabase";
 
 type Row = {
   key: string; code: string; name: string; wa: string; unit: string; unitSub?: string; start: string; end: string; schedule: string;
-  amount: number; pay: ReactNode; status: ReactNode; statusText: string; tab: ListTab; vehicleId: string; badge?: string; open: () => void;
+  src: ReactNode; amount: number; pay: ReactNode; status: ReactNode; statusText: string; tab: ListTab; vehicleId: string; badge?: string; open: () => void;
 };
 const TAB_HELP: Record<ListTab, string> = {
   inquiry: "Permintaan yang belum disetujui. Belum menjadi booking.",
@@ -33,16 +33,22 @@ export function Bookings() {
   const all: Row[] = useMemo(() => {
     const demo: Row[] = bookings.map((b) => ({
       key: b.id, code: b.id, name: customerById(b.customerId)?.name ?? "", wa: customerById(b.customerId)?.wa ?? "", unit: vehicleById(b.vehicleId)?.name ?? "",
-      start: b.start, end: b.end, schedule: `${fmtDate(b.start)} – ${fmtDate(b.end)}`, amount: b.value, pay: <PayBadge s={b.payment} />,
+      start: b.start, end: b.end, schedule: `${fmtDate(b.start)} – ${fmtDate(b.end)}`, src: <span className="adm-sub">—</span>, amount: b.value, pay: <PayBadge s={b.payment} />,
       status: <BookingBadge s={b.status} />, statusText: b.status, tab: mockTab(b.status), vehicleId: b.vehicleId, open: () => navigate(`/admin/booking/${b.id}`),
     }));
     const live: Row[] = rentals.map((r) => {
       const c = rcust.find((x) => x.id === r.customerId);
       return {
         key: r.id, code: r.code, name: c?.name ?? "", wa: `${c?.code ?? ""} · ${c?.whatsapp ?? ""}`, unit: unitName(r.vehicleId), unitSub: r.requestedVehicle ? `Diminta: ${r.requestedVehicle}` : undefined,
-        start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDT(r.startAt)} s/d ${fmtDT(r.endAt)}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
+        start: r.startAt.slice(0, 10), end: r.endAt.slice(0, 10), schedule: `${fmtDate(r.startAt.slice(0, 10))} ${r.startAt.slice(11)} – ${fmtDate(r.endAt.slice(0, 10))}`, amount: rentalTotal(r) + (r.deliveryFee ?? 0),
         pay: <Badge>Bayar saat serah-terima</Badge>, status: <StatusBadge s={r.status} />, statusText: STATUS_LABEL[r.status], tab: tabOf(r.status), vehicleId: r.vehicleId,
-        badge: r.source === "form" && r.status === "new_inquiry" ? "Form lengkap, perlu review" : undefined, open: () => setOpenRental(r.id),
+        src: (
+          <>
+            <Badge tone={r.source === "website" ? "blue" : "gray"}>{r.source === "website" ? "Form website" : r.source === "form" ? "Form detail langsung" : "Input admin"}</Badge>
+            <small className="adm-sub">{r.docs ? "Dokumen sudah masuk" : "Menunggu dokumen"}</small>
+            {!r.docs && r.status !== "cancelled" && r.status !== "completed" && <Button variant="outline" onClick={async (e) => { e.stopPropagation(); toast(await copyDetailLink(r, c?.name ?? "")); }}>Salin link form</Button>}
+          </>),
+        badge: r.docs && r.status === "new_inquiry" ? "Dokumen masuk, perlu review" : undefined, open: () => setOpenRental(r.id),
       };
     });
     return [...live, ...demo];
@@ -85,6 +91,7 @@ export function Bookings() {
           { key: "id", header: "ID", render: (r) => <strong>{r.code}</strong> },
           { key: "c", header: "Pelanggan", render: (r) => <><strong>{r.name}</strong><small className="adm-sub">{r.wa}</small></> },
           { key: "v", header: "Unit", render: (r) => <>{r.unit || "— Belum dipilih —"}{r.unitSub && <small className="adm-sub">{r.unitSub}</small>}</> },
+          { key: "src", header: "Sumber", render: (r) => r.src },
           { key: "d", header: "Jadwal", render: (r) => r.schedule },
           { key: "n", header: view === "inquiry" ? "Estimasi" : "Nilai", align: "right", render: (r) => fmtRp(r.amount) },
           { key: "p", header: "Pembayaran", render: (r) => r.pay },
