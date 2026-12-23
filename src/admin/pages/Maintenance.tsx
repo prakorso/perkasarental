@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { PageHeader } from "../Shell";
 import { Button, Card, DataTable, Field, Info, MaintBadge, Modal, Stat, useToast, DEMO } from "../ui";
+import { flowDb } from "../../lib/api";
+import { MaintenanceLive } from "./MaintenanceLive";
 import { fmtDate, fmtNum, fmtRp, maintenance, vehicleById, vehicles, diffDays, TODAY } from "../mock";
 
-export function MaintenancePage() {
+export function MaintenancePage() { return flowDb ? <MaintenanceLive /> : <MaintenanceDemo />; }
+
+function MaintenanceDemo() {
   const toast = useToast();
   const [modal, setModal] = useState(false);
   const cost = maintenance.filter((m) => m.status === "Selesai" || m.status === "Berlangsung").reduce((a, m) => a + m.cost, 0);
