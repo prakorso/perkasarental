@@ -3,6 +3,8 @@ import { PageHeader } from "../Shell";
 import { Badge, Button, Card, DataTable, Field, Kpi, Modal, Tabs, useToast, DEMO } from "../ui";
 import { BarChart, Donut } from "../charts";
 import { Link, navigate } from "../router";
+import { flowDb } from "../../lib/api";
+import { FinanceLive } from "./FinanceLive";
 import { EXPENSE_CATEGORIES, TODAY, expenseBreakdown, expenses, fmtDate, fmtJt, fmtRp, monthly, transactions, vehicleById, vehicles } from "../mock";
 
 type FTab = "transaksi" | "laporan" | "biaya";
@@ -19,9 +21,11 @@ export function Finance({ tab }: { tab: FTab }) {
     <>
       <PageHeader title={t0} subtitle={t1} />
       <Tabs label="Bagian keuangan" value={tab} onChange={(t) => navigate(`/admin/keuangan/${t}`)} tabs={TABS} />
-      {tab === "transaksi" && <Transactions />}
-      {tab === "laporan" && <Reports />}
-      {tab === "biaya" && <Expenses />}
+      {flowDb ? <FinanceLive tab={tab} /> : <>
+        {tab === "transaksi" && <Transactions />}
+        {tab === "laporan" && <Reports />}
+        {tab === "biaya" && <Expenses />}
+      </>}
     </>
   );
 }
