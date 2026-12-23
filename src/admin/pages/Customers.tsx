@@ -3,11 +3,15 @@ import { PageHeader } from "../Shell";
 import { Badge, BookingBadge, Button, Card, DataTable, Dl, Modal, Search, Toolbar, type Tone, useToast, DEMO } from "../ui";
 import { bookings, customers, fmtDate, fmtRp, vehicleById, type Customer } from "../mock";
 import { navigate } from "../router";
+import { flowDb } from "../../lib/api";
+import { CustomersLive } from "./CustomersLive";
 
 const tone: Record<Customer["status"], Tone> = { Baru: "blue", Aktif: "green", VIP: "dark", "Perlu Perhatian": "red" };
 const total = (c: Customer) => bookings.filter((b) => b.customerId === c.id && b.payment !== "Belum Bayar" && b.status !== "Cancelled").reduce((a, b) => a + b.value, 0);
 
-export function Customers() {
+export function Customers() { return flowDb ? <CustomersLive /> : <CustomersDemo />; }
+
+function CustomersDemo() {
   const toast = useToast();
   const [q, setQ] = useState(""); const [sel, setSel] = useState<Customer | null>(null);
   const rows = customers.filter((c) => !q || `${c.name} ${c.wa} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
