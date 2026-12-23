@@ -3,6 +3,8 @@ import { Donut, BarChart } from "../charts";
 import { PageHeader } from "../Shell";
 import { Icon, type IconName } from "../../components/Icon";
 import { Link, navigate } from "../router";
+import { flowDb } from "../../lib/api";
+import { DashboardLive } from "./DashboardLive";
 import { bookings, customerById, vehicleById, fmtJt, fmtRp, fmtShort, TODAY, addDays, notifications, monthly, vehicles, BOOKING_STATUSES, type Booking, type NotifKind } from "../mock";
 
 const trend = { labels: ["Agu", "Sep", "Okt", "Nov", "Des", "Jan"], values: [38, 44, 41, 52, 67, 58] };
@@ -11,7 +13,9 @@ const statusColors: Record<string, string> = {
 };
 const notifIcon: Record<NotifKind, IconName> = { inquiry: "inbox", return: "car", overdue: "clock", maintenance: "wrench", automation: "zap" };
 
-export function Dashboard() {
+export function Dashboard() { return flowDb ? <DashboardLive /> : <DashboardDemo />; }
+
+function DashboardDemo() {
   const rented = vehicles.filter((v) => v.status === "Rented").length;
   const fleet = vehicles.filter((v) => v.status !== "Inactive").length;
   const util = Math.round(((rented + vehicles.filter((v) => v.status === "Reserved").length) / fleet) * 100);

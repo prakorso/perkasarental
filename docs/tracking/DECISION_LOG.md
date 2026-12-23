@@ -183,3 +183,8 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Saat `VITE_RENTAL_FLOW=db`, Kalender Unit membaca `vehicle_blocks` aktif (hold + booking + perawatan) dan daftar `vehicles` (muat ulang 30 dtk). Mode demo tetap memakai data contoh. Kode: `src/admin/calendarData.ts`.
 - Sewa Aktif yang lewat jadwal diperpanjang sampai hari ini dan berwarna Terlambat. Acara yang beririsan hari (serah-terima di hari yang sama) ditaruh di lajur terpisah. Klik acara booking membuka daftar Inquiry & Booking.
 - Teruji di browser dengan akun admin sementara (dihapus): 2 booking serah-terima sehari + 1 hold di unit lain tampil benar; tanpa overflow di 390px. Belum ada UI untuk menambah blok perawatan/pemakaian pemilik (kolom `note` dipakai sebagai judul).
+
+## DL-91 · Dashboard dari data asli
+- Saat `VITE_RENTAL_FLOW=db`, Dashboard memakai `DashboardLive` (data store alur sewa): permintaan bulan ini, unit disewa & utilisasi (unit Aktif/Terlambat ÷ unit katalog), tren permintaan 6 bulan, distribusi status, jadwal hari ini, booking terbaru, dan kartu "Perlu Tindakan" (permintaan baru, dokumen perlu review, unit lewat jam kembali, siap serah-terima).
+- Pendapatan = ESTIMASI dari sewa yang sudah dikembalikan (tarif × hari + ongkos antar + denda). Pembayaran, biaya operasional, dan laba TIDAK dicatat di sistem (pembayaran offline), jadi kartu keuangan contoh dan delta "vs bulan lalu" tidak ditampilkan di mode database. Modul Keuangan lain masih contoh.
+- Utilisasi memakai jumlah unit katalog publik (tidak menghitung unit perawatan). Teruji di browser dengan akun admin sementara (dihapus) + 3 booking uji (dihapus).
