@@ -3,6 +3,8 @@ import { Button, Field, useToast } from "./ui";
 import { patchRental, type Rental } from "./rentalStore";
 import { fmtDT } from "./RentalForms";
 import { saveDoc } from "../lib/docStore";
+import { flowDb } from "../lib/api";
+import { uploadAdminFile } from "./docAccess";
 
 /** Pencatatan jaminan 1 sepeda motor untuk sewa lebih dari 3 hari. */
 export function CollateralForm({ r }: { r: Rental }) {
@@ -18,10 +20,14 @@ export function CollateralForm({ r }: { r: Rental }) {
     if (!/^[A-Za-z]{1,2}\s?\d{1,4}\s?[A-Za-z]{0,3}$/.test(f.plate.trim())) return toast("Format plat nomor belum benar (contoh: B 1234 XYZ).");
     if (f.owner.trim().length < 2) return toast("Isi nama pemilik di STNK.");
     if (!f.stnk) return toast("Centang bahwa STNK asli sudah diperiksa.");
-    if (photo) await saveDoc(r.code, "collateral", photo);
+    let photoPath = col?.photoPath;
+    if (photo) {
+      try { if (flowDb) photoPath = await uploadAdminFile(r.id, "collateral", photo); else await saveDoc(r.code, "collateral", photo); }
+      catch { return toast("Foto gagal diunggah. Coba lagi atau simpan tanpa foto."); }
+    }
     patchRental(r.id, {
       collateralRecorded: true,
-      collateral: { model: f.model.trim(), plate: f.plate.trim().toUpperCase(), owner: f.owner.trim(), condition: f.condition.trim(), stnkChecked: true, photo: !!photo || !!col?.photo, recordedAt: col?.recordedAt ?? new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16), returnedAt: col?.returnedAt },
+      collateral: { model: f.model.trim(), plate: f.plate.trim().toUpperCase(), owner: f.owner.trim(), condition: f.condition.trim(), stnkChecked: true, photo: !!photo || !!col?.photo, photoPath, recordedAt: col?.recordedAt ?? new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16), returnedAt: col?.returnedAt },
     }, `Jaminan motor dicatat: ${f.model.trim()} (${f.plate.trim().toUpperCase()}).`);
     setEdit(false); toast("Jaminan tersimpan.");
   }

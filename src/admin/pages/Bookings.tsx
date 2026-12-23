@@ -5,11 +5,9 @@ import { navigate, Link } from "../router";
 import { BOOKING_STATUSES, bookingById, customerById, fmtDate, fmtRp, nights, vehicleById, type BookingStatus } from "../mock";
 import { Icon } from "../../components/Icon";
 import { WaQueue } from "../WaQueue";
-import { LiveInquiries } from "../LiveInquiries";
 import { RentalDetailModal, StatusBadge, copyDetailLink, detailLink, rentalTotal, unitName } from "../RentalForms";
 import { useRentalState } from "../rentalStore";
 import { STATUS_LABEL, tabOf, type ListTab } from "../../lib/rental";
-import { flowDb } from "../../lib/api";
 import { catalog } from "../../lib/catalog";
 
 type Row = {
@@ -72,7 +70,6 @@ export function Bookings() {
       <PageHeader title="Inquiry & Booking" subtitle="Dari permintaan masuk sampai sewa selesai, dalam satu daftar."
         actions={<><Button variant="outline" onClick={async () => { const u = `${location.origin}/form-sewa`; try { await navigator.clipboard.writeText(u); toast("Link form detail disalin."); } catch { toast(u); } }}>Salin link form detail</Button></>} />
       <WaQueue />
-      {flowDb && view === "inquiry" && <LiveInquiries />}
       <Card flush className="adm-bk">
         <div className="adm-pad">
           <Tabs label="Tahap" value={view} onChange={(v) => { setView(v); setStatus(""); }} tabs={[

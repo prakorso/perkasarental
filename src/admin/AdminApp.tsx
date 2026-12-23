@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Shell } from "./Shell";
-import { ToastProvider } from "./ui";
+import { ToastProvider, useToast } from "./ui";
+import { onRentalError, startRentalSync } from "./rentalStore";
 import { useLocation, Link } from "./router";
 import { Dashboard } from "./pages/Dashboard";
 import { Bookings, BookingDetail } from "./pages/Bookings";
@@ -15,6 +16,13 @@ import { PricingPage, UsersPage, GeneralSettings } from "./pages/Settings";
 import { AuthGate } from "./Auth";
 import { backendConfigured } from "./supabase";
 import "./admin.css";
+
+/** Memuat data alur sewa dari database dan menampilkan galat simpan. Tidak ada efek bila mode lokal. */
+function RentalSync() {
+  const toast = useToast();
+  useEffect(() => { const a = startRentalSync(); const b = onRentalError(toast); return () => { a(); b(); }; }, [toast]);
+  return null;
+}
 
 function Route() {
   const { path } = useLocation();
@@ -41,6 +49,6 @@ export default function AdminApp() {
     const prev = document.title; document.title = "Admin Rental (Demo)";
     return () => { m.remove(); document.title = prev; };
   }, []);
-  const app = <ToastProvider><Shell><Route /></Shell></ToastProvider>;
+  const app = <ToastProvider><RentalSync /><Shell><Route /></Shell></ToastProvider>;
   return backendConfigured ? <AuthGate>{app}</AuthGate> : app;
 }

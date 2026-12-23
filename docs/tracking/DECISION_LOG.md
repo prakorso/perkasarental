@@ -166,3 +166,9 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - Jadwal & unit hanya bisa diubah customer selama status inquiry/under_review/quoted; setelah itu hanya alamat/peta/catatan/dokumen. Form tertutup setelah dokumen disetujui atau booking mulai berjalan.
 - Diuji sebagai peran anon (di-rollback): booking baru, ambil data, lampir tanpa file ditolak, lampir dengan file lolos, path milik token lain ditolak, token salah ditolak, tanpa persetujuan ditolak, sewa 0 hari ditolak, anon tidak bisa membaca tabel, token acak → null.
 - Klien: `src/lib/rentalFormApi.ts` (belum dipakai UI sampai 8d). Catatan: tanda `RN-xxxx` di UI lokal akan menjadi `BK-xxxx` saat mode database.
+
+## DL-88 · Fase 8d: store alur sewa tersambung ke Supabase
+- `rentalStore` tetap cache sinkron; bila `VITE_RENTAL_FLOW=db` data dimuat dari DB (polling 30 dtk + saat tab aktif), perubahan ditulis write-through (optimistis; bila server menolak, data dimuat ulang + toast galat). Modul: `src/admin/rentalRemote.ts`.
+- Tautan form customer memakai token acak (`?ref=<32 hex>`); form memuat prefill lewat `get_rental_form`, kirim lewat `submit_rental_form` → unggah KTP/KK/SIM → `attach_rental_docs`. Jadwal/unit dikunci setelah tahap quoted.
+- Tanda tangan & foto jaminan diunggah ke bucket privat `rental-docs` (path `admin/{booking}/…`), dilihat lewat signed URL.
+- Teruji: customer (browser, DB asli) form baru → 3 dokumen terunggah → booking `new_inquiry` benar; token valid → prefill; token palsu → "tautan tidak berlaku". Sisi admin (login Owner) belum diuji di browser: hanya unit test pemetaan baris↔Rental.

@@ -9,6 +9,8 @@ import { asLike, correctReturn, patchRental, transition, useRentalState, type Re
 import { BLOCKING, MAIN_FLOW, STATUS_LABEL, TRANSITIONS, billedDays, canTransition, deliveryQuote, lateFee, needsCollateral, addMinutes, returnAlert, fromMs, type RentalStatus } from "../lib/rental";
 import { Icon } from "../components/Icon";
 import { getDoc } from "../lib/docStore";
+import { flowDb } from "../lib/api";
+import { signedDocUrl } from "./docAccess";
 
 const TONE: Partial<Record<RentalStatus, Tone>> = { new_inquiry: "blue", under_review: "amber", quoted: "gray", waiting_payment: "amber", confirmed: "green", docs_review: "amber", ready_for_handover: "blue", active: "green", overdue: "red", returned: "gray", completed: "gray", cancelled: "gray" };
 export const StatusBadge = ({ s }: { s: RentalStatus }) => <Badge tone={TONE[s] ?? "gray"}>{STATUS_LABEL[s]}</Badge>;
@@ -17,7 +19,7 @@ export const unitName = (r: Rental): string => r.vehicleName || vehicles.find((v
 export const rentalTotal = (r: Rental) => billedDays(r.startAt, r.endAt) * (r.dailyRate + (r.service === "with_driver" ? r.driverRate : 0));
 
 /** Salin pesan WA berisi link form detail (terisi otomatis dari permintaan). Mengembalikan teks notifikasi. */
-export const detailLink = (r: Rental): string => `${location.origin}/form-sewa?ref=${r.code}`;
+export const detailLink = (r: Rental): string => `${location.origin}/form-sewa?ref=${flowDb && r.formToken ? r.formToken : r.code}`;
 export async function copyDetailLink(r: Rental, name: string, mode: "link" | "pesan" = "pesan"): Promise<string> {
   const u = detailLink(r);
   if (mode === "link") { try { await navigator.clipboard.writeText(u); return "Link form disalin (hanya link)."; } catch { return u; } }
@@ -183,6 +185,11 @@ function DocsReview({ r, name }: { r: Rental; name: string }) {
   useEffect(() => {
     let live = true; const made: string[] = [];
     (Object.keys(DOC_LABEL) as DocKind[]).forEach(async (k) => {
+      if (flowDb) {
+        const path = r.docs?.[k]; const url = path ? await signedDocUrl(path) : null;
+        if (url && live) setUrls((p) => ({ ...p, [k]: { url, pdf: path!.endsWith(".pdf") } }));
+        return;
+      }
       const b = await getDoc(r.code, k);
       if (b && live) { const url = URL.createObjectURL(b); made.push(url); setUrls((p) => ({ ...p, [k]: { url, pdf: b.type === "application/pdf" } })); }
     });

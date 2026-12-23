@@ -1,8 +1,8 @@
 import { supabase } from "./supabase";
 
 /** Tautan baca sementara (5 menit) untuk dokumen privat. Hanya Owner yang lolos kebijakan database. */
-export async function signedDocUrl(path: string): Promise<string | null> {
-  const { data, error } = await supabase!.storage.from("rental-docs").createSignedUrl(path, 300);
+export async function signedDocUrl(path: string, seconds = 300): Promise<string | null> {
+  const { data, error } = await supabase!.storage.from("rental-docs").createSignedUrl(path, seconds);
   return error ? null : data.signedUrl;
 }
 

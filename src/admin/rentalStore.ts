@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { billedDays, addMinutes, lateFee, returnTimeError, canTransition, fromMs, nextCode, STATUS_LABEL, type RentalStatus } from "../lib/rental";
 import type { NotifKind } from "../lib/notify";
 import { normalizePhone } from "../lib/format";
+import { flowDb } from "../lib/api";
 
 /**
  * Penyimpanan LOKAL (localStorage di browser ini) untuk prototipe alur v2.
@@ -14,11 +15,11 @@ export interface Rental {
   startAt: string; endAt: string; dailyRate: number; driverRate: number;
   address: string; distanceKm: number | null; deliveryFee: number | null; deliveryLocked: boolean;
   docsApproved: boolean; collateralRecorded: boolean;
-  status: RentalStatus; source: "wa" | "website" | "form"; notes: string; createdAt: string;
+  status: RentalStatus; source: "wa" | "website" | "form"; formToken?: string; notes: string; createdAt: string;
   requestedVehicle?: string; vehicleName?: string; mapLink?: string; docs?: { ktp: string; kk: string; sim: string }; termsAcceptedAt?: string;
   docReview?: Record<"ktp" | "kk" | "sim", "pending" | "ok" | "rejected">; docRejectReason?: string; handoverVerified?: boolean;
-  agreement?: { version: string; hash: string; signedAt: string; signature: string; ua: string };
-  collateral?: { model: string; plate: string; owner: string; condition: string; stnkChecked: boolean; photo: boolean; recordedAt: string; returnedAt?: string };
+  agreement?: { version: string; hash: string; signedAt: string; signature: string; signaturePath?: string; ua: string };
+  collateral?: { model: string; plate: string; owner: string; condition: string; stnkChecked: boolean; photo: boolean; photoPath?: string; recordedAt: string; returnedAt?: string };
   lateFeeAmount?: number; returnCorrections?: { at: string; from: string; to: string; reason: string }[];
   lateConfirmed?: boolean; notif?: Partial<Record<NotifKind, { at: string; state: "sent" | "skipped" }>>;
   startedAt?: string; returnedAt?: string; events: { at: string; text: string }[];
@@ -27,14 +28,14 @@ interface State { customers: RCustomer[]; rentals: Rental[] }
 
 const KEY = "perkasa.rentalflow.v1";
 const nowLocal = () => fromMs(Date.now());
-let state: State = load();
+let state: State = flowDb ? { customers: [], rentals: [] } : load();
 const subs = new Set<() => void>();
 
 function load(): State {
   try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as State; } catch { /* abaikan */ }
   return { customers: [], rentals: [] };
 }
-function commit(next: State) { state = next; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* penuh/diblokir */ } subs.forEach((f) => f()); }
+function commit(next: State) { state = next; if (!flowDb) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* penuh/diblokir */ } } subs.forEach((f) => f()); }
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useRentalState = (): State => useSyncExternalStore(subscribe, () => state);
 
@@ -62,7 +63,9 @@ export function createRental(i: NewRental): { ok: true; rental: Rental; customer
     deliveryFee: null, deliveryLocked: false, docsApproved: false, collateralRecorded: false, status: "new_inquiry", source: "wa",
     notes: i.notes.trim(), createdAt: nowLocal(), events: [{ at: nowLocal(), text: "Booking dibuat admin dari chat WhatsApp." }],
   };
+  if (flowDb) rental.code = `BK-${crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`;
   commit({ customers: isNew ? [...state.customers, customer] : state.customers, rentals: [rental, ...state.rentals] });
+  if (flowDb) void write(() => insertRemote(rental, customer, isNew));
   return { ok: true, rental, customer, isNew };
 }
 
@@ -120,6 +123,52 @@ export function prefillFromRef(code: string): { name: string; whatsapp: string; 
 
 export function patchRental(id: string, patch: Partial<Rental>, event?: string) {
   commit({ ...state, rentals: state.rentals.map((r) => (r.id === id ? { ...r, ...patch, events: event ? [...r.events, { at: nowLocal(), text: event }] : r.events } : r)) });
+  if (flowDb) void write(async () => (await import("./rentalRemote")).push(id, patch, event));
+}
+
+/* ---------- Sinkronisasi database (hanya bila flowDb) ---------- */
+const errSubs = new Set<(msg: string) => void>();
+export const onRentalError = (f: (msg: string) => void) => { errSubs.add(f); return () => { errSubs.delete(f); }; };
+let pending = 0; let timer: number | undefined; let syncing = false;
+/** Jalankan tulis ke server; bila gagal, tampilkan pesan dan muat ulang data dari server (membatalkan perubahan optimistis). */
+async function write(fn: () => Promise<string | null>) {
+  pending++;
+  try { const err = await fn(); if (err) { errSubs.forEach((f) => f(err)); await refresh(true); } }
+  finally { pending--; }
+}
+async function insertRemote(r: Rental, c: RCustomer, isNew: boolean): Promise<string | null> {
+  const { supabase } = await import("./supabase");
+  let cid = c.id;
+  if (isNew) {
+    const { data, error } = await supabase!.from("customers").upsert({ name: c.name, whatsapp: c.whatsapp }, { onConflict: "whatsapp" }).select("id,code").single();
+    if (error) return "Gagal menyimpan customer ke server."; cid = data.id;
+  }
+  const s = r.startAt, e = r.endAt;
+  const { error } = await supabase!.from("bookings").insert({
+    id: r.id, code: r.code, customer_id: cid, requested_vehicle: r.vehicleName || r.requestedVehicle || "Belum dipilih", vehicle_id: r.vehicleId || null, service: r.service,
+    start_at: `${s}:00+07:00`, end_at: `${e}:00+07:00`, daily_rate: r.dailyRate, driver_rate: r.driverRate, address: r.address || null, distance_km: r.distanceKm,
+    customer_notes: r.notes || null, source: { channel: "admin_wa" },
+  });
+  if (error) return "Gagal menyimpan booking ke server.";
+  await (await import("./rentalRemote")).push(r.id, {}, "Booking dibuat admin dari chat WhatsApp.");
+  return null;
+}
+export async function refresh(force = false) {
+  if (!flowDb || syncing || (pending > 0 && !force)) return;
+  syncing = true;
+  try {
+    const { loadAll } = await import("./rentalRemote");
+    const d = await loadAll(); if (pending === 0 || force) commit(d);
+  } catch { /* jaringan putus: tampilkan data terakhir */ } finally { syncing = false; }
+}
+/** Mulai memuat + polling 30 dtk + muat ulang saat tab kembali aktif. Mengembalikan fungsi berhenti. */
+export function startRentalSync(): () => void {
+  if (!flowDb) return () => {};
+  void refresh();
+  timer = window.setInterval(() => void refresh(), 30000);
+  const onVis = () => { if (document.visibilityState === "visible") void refresh(); };
+  document.addEventListener("visibilitychange", onVis);
+  return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVis); };
 }
 
 export function transition(id: string, next: RentalStatus, returnedAt?: string): { ok: true } | { ok: false; reason: string } {
