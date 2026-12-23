@@ -178,3 +178,8 @@ Chronological record of decisions. Entries are never edited; supersession is a n
 - `get_unavailable_ranges` tetap mengembalikan `start`/`end` (tanggal, kompatibel klien lama) dan menambah `startAt`/`endAt` (WIB, termasuk jeda). Form website membandingkan menurut jam bila jam mulai sudah dipilih; peringatan tetap hanya imbauan (inquiry tidak memblokir).
 - Diuji di DB (rollback): mulai 11:00 setelah sewa berakhir 10:00 ditolak; 12:00 diterima; hold/booking batal melepas blok; RPC publik mengembalikan jam. Pesan bentrok memuat jadwal + "termasuk jeda 2 jam".
 - Asumsi: jeda 2 jam belum dikonfirmasi Owner (bisa diubah di satu fungsi). Sewa Aktif/Terlambat yang lewat jadwal tetap tampil terisi di website sampai kembali (migrasi 20261221000007, hanya tampilan publik; constraint admin tetap statis). `LiveInquiries.tsx` (daftar lama) dihapus.
+
+## DL-90 · Kalender Unit dari database
+- Saat `VITE_RENTAL_FLOW=db`, Kalender Unit membaca `vehicle_blocks` aktif (hold + booking + perawatan) dan daftar `vehicles` (muat ulang 30 dtk). Mode demo tetap memakai data contoh. Kode: `src/admin/calendarData.ts`.
+- Sewa Aktif yang lewat jadwal diperpanjang sampai hari ini dan berwarna Terlambat. Acara yang beririsan hari (serah-terima di hari yang sama) ditaruh di lajur terpisah. Klik acara booking membuka daftar Inquiry & Booking.
+- Teruji di browser dengan akun admin sementara (dihapus): 2 booking serah-terima sehari + 1 hold di unit lain tampil benar; tanpa overflow di 390px. Belum ada UI untuk menambah blok perawatan/pemakaian pemilik (kolom `note` dipakai sebagai judul).
