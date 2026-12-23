@@ -35,7 +35,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
     if (values.vehicleId) void getUnavailableRanges(values.vehicleId).then((r) => { if (live) setTaken(r); });
     return () => { live = false; };
   }, [values.vehicleId]);
-  const conflict = overlapsRanges(taken, values.startDate, values.endDate);
+  const conflict = overlapsRanges(taken, values.startDate, values.endDate, values.startTime);
   const vehicles = catalog.vehicles;
   const ids = useMemo(() => vehicles.map((v) => v.id), [vehicles]);
 
@@ -182,7 +182,7 @@ export function RentalInquiryForm({ vehicleId, onVehicleChange }: Props) {
                 </fieldset>
 
                 {conflict && (
-                  <p className="avail-warn" role="status">Unit ini sudah terisi pada sebagian tanggal tersebut. Kamu tetap bisa mengirim permintaan, nanti tim kami bantu cari tanggal atau unit lain.</p>
+                  <p className="avail-warn" role="status">Unit ini sudah terisi pada sebagian jadwal tersebut (termasuk jeda 2 jam antar sewa). Kamu tetap bisa mengirim permintaan, nanti tim kami bantu cari tanggal atau unit lain.</p>
                 )}
                 <div className="quote" aria-live="polite">
                   {!vehicle ? <p className="quote__hint">Pilih unit untuk melihat estimasi harga.</p> : (

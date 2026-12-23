@@ -54,7 +54,8 @@ export async function submitInquiry(v: InquiryValues, vehicleLabel: string, hone
   throw new InquiryError("network", "Permintaan gagal dikirim. Coba lagi.");
 }
 
-export interface DateRange { start: string; end: string }
+/** start/end = tanggal WIB (inklusif, kompatibel lama); startAt/endAt = "YYYY-MM-DDTHH:mm" WIB, endAt sudah termasuk jeda 2 jam. */
+export interface DateRange { start: string; end: string; startAt?: string; endAt?: string }
 const rangeCache = new Map<string, Promise<DateRange[]>>();
 
 /** Rentang tanggal terisi suatu unit (publik, tanpa data pelanggan). Gagal/tanpa backend → kosong (tidak memblokir form). */
@@ -72,8 +73,12 @@ export function getUnavailableRanges(vehicleId: string): Promise<DateRange[]> {
   return p;
 }
 
-/** Apakah [start, end] (ISO, inklusif) beririsan dengan salah satu rentang terisi? */
-export function overlapsRanges(ranges: DateRange[], start: string, end: string): boolean {
-  if (!start || !end || end < start) return false;
-  return ranges.some((r) => r.start <= end && start <= r.end);
+/**
+ * Apakah jadwal yang diminta beririsan dengan rentang terisi (sudah termasuk jeda 2 jam)?
+ * Dengan jam mulai: bandingkan menurut jam (jam selesai = jam mulai di hari selesai). Tanpa jam: perkiraan per hari (inklusif).
+ */
+export function overlapsRanges(ranges: DateRange[], startDate: string, endDate: string, startTime = ""): boolean {
+  if (!startDate || !endDate || endDate < startDate) return false;
+  const s = `${startDate}T${startTime || "00:00"}`; const e = startTime ? `${endDate}T${startTime}` : `${endDate}T23:59`;
+  return ranges.some((r) => (r.startAt && r.endAt ? r.startAt < e && s < r.endAt : r.start <= endDate && startDate <= r.end));
 }

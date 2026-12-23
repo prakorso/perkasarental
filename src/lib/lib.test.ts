@@ -88,3 +88,20 @@ describe("rentalFormApi", () => {
     expect(mapFormError("???").code).toBe("network");
   });
 });
+
+describe("overlapsRanges (jam + jeda 2 jam)", async () => {
+  const { overlapsRanges } = await import("./api");
+  const r = [{ start: "2027-01-12", end: "2027-01-14", startAt: "2027-01-12T10:00", endAt: "2027-01-14T12:00" }];
+  it("mulai tepat setelah jeda lolos, sebelum jeda bentrok", () => {
+    expect(overlapsRanges(r, "2027-01-14", "2027-01-15", "12:00")).toBe(false);
+    expect(overlapsRanges(r, "2027-01-14", "2027-01-15", "11:59")).toBe(true);
+  });
+  it("sewa yang selesai tepat saat blok mulai lolos", () => {
+    expect(overlapsRanges(r, "2027-01-11", "2027-01-12", "10:00")).toBe(false);
+    expect(overlapsRanges(r, "2027-01-11", "2027-01-12", "10:01")).toBe(true);
+  });
+  it("tanpa jam: perkiraan per hari; tanpa startAt: tanggal inklusif lama", () => {
+    expect(overlapsRanges(r, "2027-01-14", "2027-01-15")).toBe(true);
+    expect(overlapsRanges([{ start: "2027-01-12", end: "2027-01-14" }], "2027-01-14", "2027-01-15", "18:00")).toBe(true);
+  });
+});
